@@ -9,6 +9,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../../core/auth/api-error';
 import { AuthService } from '../../../core/auth/auth.service';
+import { BackButton } from '../../../shared/back-button';
 
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
@@ -20,10 +21,22 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, BackButton],
   template: `
     <main class="auth-page">
+      <app-back-button [floating]="true" />
+      <a class="home-btn" routerLink="/">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+        Home
+      </a>
+      <a class="brand" routerLink="/" aria-label="LibraryHub home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>Library<span class="brand-hub">Hub</span></span>
+      </a>
       <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <span class="eyebrow">Free for members</span>
         <h1>Create account</h1>
         <p class="muted">Join LibraryHub as a member.</p>
 

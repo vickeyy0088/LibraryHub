@@ -1,0 +1,100 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Loan, PopularBook } from '../../core/models/library.models';
+import { AdminApi } from '../admin/admin-api';
+
+interface Stat {
+  label: string;
+  path: string;
+  value: number | null;
+}
+
+@Component({
+  selector: 'app-librarian-dashboard',
+  imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="page-head">
+      <div>
+        <h1>Librarian desk</h1>
+        <p class="muted">Today's loans, returns and catalogue in one place.</p>
+      </div>
+      <a class="primary" routerLink="/librarian/loans">Issue a loan</a>
+    </header>
+
+    <div class="stat-grid">
+      @for (s of stats(); track s.label) {
+        <a class="stat" [routerLink]="'/librarian/' + s.path">
+          <span class="muted">{{ s.label }}</span>
+          <strong>{{ s.value ?? '…' }}</strong>
+        </a>
+      }
+    </div>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2>Overdue loans</h2>
+        @if (overdue().length === 0) {
+          <p class="muted">Nothing overdue.</p>
+        } @else {
+          <ul class="plain">
+            @for (l of overdue().slice(0, 6); track l.id) {
+              <li>Loan #{{ l.id }} · book #{{ l.bookId }} · member #{{ l.memberId }}</li>
+            }
+          </ul>
+          <a routerLink="/librarian/loans">Handle returns</a>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>Popular books</h2>
+        @if (popular().length === 0) {
+          <p class="muted">No borrowing data yet.</p>
+        } @else {
+          <ul class="plain">
+            @for (b of popular(); track b.bookId) {
+              <li>{{ b.title }} <span class="badge">{{ b.borrowCount }}×</span></li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Quick actions</h2>
+      <div class="form-actions">
+        <a class="primary" routerLink="/librarian/books">Add a book</a>
+        <a class="primary" routerLink="/librarian/authors">Add an author</a>
+        <a class="primary" routerLink="/librarian/categories">Add a category</a>
+        <a class="primary" routerLink="/librarian/members">Add a member</a>
+      </div>
+    </section>
+  `,
+})
+export class LibrarianDashboard {
+  private readonly api = inject(AdminApi);
+
+  protected readonly stats = signal<Stat[]>([
+    { label: 'Books', path: 'books', value: null },
+    { label: 'Authors', path: 'authors', value: null },
+    { label: 'Categories', path: 'categories', value: null },
+    { label: 'Members', path: 'members', value: null },
+    { label: 'Loans', path: 'loans', value: null },
+  ]);
+  protected readonly overdue = signal<Loan[]>([]);
+  protected readonly popular = signal<PopularBook[]>([]);
+
+  constructor() {
+    this.stats().forEach((stat, index) =>
+      this.api.list(stat.path, 1, 1).subscribe({
+        next: (r) =>
+          this.stats.update((all) => all.map((s, i) => (i === index ? { ...s, value: r.totalCount } : s))),
+        error: () => undefined,
+      }),
+    );
+    this.api.getList<Loan>('loans/overdue').subscribe({ next: (r) => this.overdue.set(r), error: () => undefined });
+    this.api
+      .list<PopularBook>('reports/popular-books', 1, 5)
+      .subscribe({ next: (r) => this.popular.set(r.data), error: () => undefined });
+  }
+}

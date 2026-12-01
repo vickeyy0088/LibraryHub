@@ -1,8 +1,47 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { dashboardRedirectGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
+
+/** Pages shared by the admin and librarian consoles; only the overview and extras differ. */
+const sharedStaffPages: Routes = [
+  {
+    path: 'books',
+    title: 'Books · LibraryHub',
+    loadComponent: () => import('./features/admin/books-page').then((m) => m.BooksPage),
+  },
+  {
+    path: 'authors',
+    title: 'Authors · LibraryHub',
+    loadComponent: () => import('./features/admin/authors-page').then((m) => m.AuthorsPage),
+  },
+  {
+    path: 'categories',
+    title: 'Categories · LibraryHub',
+    loadComponent: () => import('./features/admin/categories-page').then((m) => m.CategoriesPage),
+  },
+  {
+    path: 'members',
+    title: 'Members · LibraryHub',
+    loadComponent: () => import('./features/admin/members-page').then((m) => m.MembersPage),
+  },
+  {
+    path: 'loans',
+    title: 'Loans · LibraryHub',
+    loadComponent: () => import('./features/admin/loans-page').then((m) => m.LoansPage),
+  },
+  {
+    path: 'reports',
+    title: 'Reports · LibraryHub',
+    loadComponent: () => import('./features/admin/reports-page').then((m) => m.ReportsPage),
+  },
+];
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'LibraryHub · Find your perfect study space',
+    loadComponent: () => import('./features/home/home').then((m) => m.Home),
+  },
   {
     path: 'login',
     canActivate: [guestGuard],
@@ -15,16 +54,76 @@ export const routes: Routes = [
     title: 'Create account · LibraryHub',
     loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
   },
+  { path: 'dashboard', canActivate: [dashboardRedirectGuard], children: [] },
   {
-    path: 'dashboard',
-    canActivate: [authGuard],
-    title: 'Dashboard · LibraryHub',
-    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+    path: 'member',
+    canActivate: [roleGuard('Member')],
+    data: { base: '/member' },
+    loadComponent: () => import('./features/admin/admin-shell').then((m) => m.AdminShell),
+    children: [
+      {
+        path: '',
+        title: 'Member dashboard · LibraryHub',
+        loadComponent: () =>
+          import('./features/dashboard/member-dashboard').then((m) => m.MemberDashboard),
+      },
+      {
+        path: 'books',
+        title: 'Browse books · LibraryHub',
+        loadComponent: () => import('./features/member/member-books').then((m) => m.MemberBooks),
+      },
+      {
+        path: 'loans',
+        title: 'My loans · LibraryHub',
+        loadComponent: () => import('./features/member/member-loans').then((m) => m.MemberLoans),
+      },
+      {
+        path: 'account',
+        title: 'My account · LibraryHub',
+        loadComponent: () =>
+          import('./features/member/member-account').then((m) => m.MemberAccount),
+      },
+    ],
+  },
+  {
+    path: 'librarian',
+    canActivate: [roleGuard('Librarian')],
+    data: { base: '/librarian' },
+    loadComponent: () => import('./features/admin/admin-shell').then((m) => m.AdminShell),
+    children: [
+      {
+        path: '',
+        title: 'Librarian dashboard · LibraryHub',
+        loadComponent: () =>
+          import('./features/dashboard/librarian-dashboard').then((m) => m.LibrarianDashboard),
+      },
+      ...sharedStaffPages,
+    ],
+  },
+  {
+    path: 'admin',
+    canActivate: [roleGuard('Admin')],
+    data: { base: '/admin' },
+    loadComponent: () => import('./features/admin/admin-shell').then((m) => m.AdminShell),
+    children: [
+      {
+        path: '',
+        title: 'Admin dashboard · LibraryHub',
+        loadComponent: () =>
+          import('./features/dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+      },
+      ...sharedStaffPages,
+      {
+        path: 'users',
+        title: 'Users & roles · LibraryHub',
+        loadComponent: () => import('./features/admin/users-page').then((m) => m.UsersPage),
+      },
+    ],
   },
   {
     path: 'forbidden',
     title: 'Access denied · LibraryHub',
     loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: '' },
 ];

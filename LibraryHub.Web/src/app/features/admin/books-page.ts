@@ -1,0 +1,227 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../core/auth/auth.service';
+import { errorMessage } from '../../core/auth/api-error';
+import { Author, Book, Category } from '../../core/models/library.models';
+import { AdminApi, Pager } from './admin-api';
+import { PagerBar } from './pager-bar';
+
+@Component({
+  selector: 'app-books-page',
+  imports: [ReactiveFormsModule, PagerBar],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="page-head">
+      <div>
+        <h1>Books</h1>
+        <p class="muted">Manage the catalogue and copy counts.</p>
+      </div>
+      <button type="button" class="primary" (click)="startCreate()">+ Add book</button>
+    </header>
+
+    @if (message(); as m) {
+      <p class="alert success" role="status">{{ m }}</p>
+    }
+    @if (error(); as e) {
+      <p class="alert error" role="alert">{{ e }}</p>
+    }
+
+    @if (formOpen()) {
+      <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <h2 class="span-2">{{ editingId() ? 'Edit book' : 'New book' }}</h2>
+        <div>
+          <label for="title">Title</label>
+          <input id="title" formControlName="title" maxlength="200" />
+        </div>
+        <div>
+          <label for="isbn">ISBN</label>
+          <input id="isbn" formControlName="isbn" maxlength="20" />
+        </div>
+        <div>
+          <label for="authorId">Author</label>
+          <select id="authorId" formControlName="authorId">
+            <option [ngValue]="0" disabled>Select an author…</option>
+            @for (a of authors(); track a.id) {
+              <option [ngValue]="a.id">{{ a.firstName }} {{ a.lastName }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="categoryId">Category</label>
+          <select id="categoryId" formControlName="categoryId">
+            <option [ngValue]="0" disabled>Select a category…</option>
+            @for (c of categories(); track c.id) {
+              <option [ngValue]="c.id">{{ c.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="price">Price</label>
+          <input id="price" type="number" step="0.01" min="0.01" formControlName="price" />
+        </div>
+        <div class="two">
+          <div>
+            <label for="totalCopies">Total copies</label>
+            <input id="totalCopies" type="number" min="0" formControlName="totalCopies" />
+          </div>
+          <div>
+            <label for="availableCopies">Available</label>
+            <input id="availableCopies" type="number" min="0" formControlName="availableCopies" />
+          </div>
+        </div>
+        @if (form.touched && form.invalid) {
+          <p class="field-error span-2">
+            Fill every field: choose an author and category, price above 0, and available copies not above total.
+          </p>
+        }
+        <div class="form-actions span-2">
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save' }}
+          </button>
+          <button type="button" class="ghost" (click)="formOpen.set(false)">Cancel</button>
+        </div>
+      </form>
+    }
+
+    <section class="panel">
+      <input
+        class="search"
+        type="search"
+        placeholder="Search books, press Enter…"
+        aria-label="Search books"
+        (keyup.enter)="pager.find(q.value)"
+        #q
+      />
+      @if (pager.error(); as e) {
+        <p class="alert error">{{ e }}</p>
+      }
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>ISBN</th>
+              <th>Author</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Copies</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of pager.items(); track b.id) {
+              <tr>
+                <td>{{ b.title }}</td>
+                <td class="muted">{{ b.isbn }}</td>
+                <td>{{ b.authorName }}</td>
+                <td>{{ b.categoryName }}</td>
+                <td>{{ b.price }}</td>
+                <td>
+                  <span class="badge" [class.warn]="b.availableCopies === 0">
+                    {{ b.availableCopies }} / {{ b.totalCopies }}
+                  </span>
+                </td>
+                <td class="actions-col">
+                  <button type="button" class="link" (click)="startEdit(b)">Edit</button>
+                  @if (canDelete) {
+                    <button type="button" class="link danger" (click)="remove(b)">Delete</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="muted">{{ pager.loading() ? 'Loading…' : 'No books found.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pager-bar [pager]="pager" />
+    </section>
+  `,
+})
+export class BooksPage {
+  private readonly api = inject(AdminApi);
+  protected readonly canDelete = inject(AuthService).hasAnyRole('Admin');
+  protected readonly pager = new Pager<Book>(this.api, 'books');
+  protected readonly authors = signal<Author[]>([]);
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly formOpen = signal(false);
+  protected readonly editingId = signal<number | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly message = signal<string | null>(null);
+
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    title: ['', [Validators.required, Validators.maxLength(200)]],
+    isbn: ['', [Validators.required, Validators.maxLength(20)]],
+    price: [0, [Validators.required, Validators.min(0.01)]],
+    totalCopies: [1, [Validators.required, Validators.min(0)]],
+    availableCopies: [1, [Validators.required, Validators.min(0)]],
+    authorId: [0, [Validators.min(1)]],
+    categoryId: [0, [Validators.min(1)]],
+  });
+
+  constructor() {
+    this.pager.load();
+    this.api.list<Author>('authors', 1, 100).subscribe({ next: (r) => this.authors.set(r.data) });
+    this.api.list<Category>('categories', 1, 100).subscribe({ next: (r) => this.categories.set(r.data) });
+  }
+
+  protected startCreate(): void {
+    this.editingId.set(null);
+    this.form.reset({ title: '', isbn: '', price: 0, totalCopies: 1, availableCopies: 1, authorId: 0, categoryId: 0 });
+    this.formOpen.set(true);
+  }
+
+  protected startEdit(b: Book): void {
+    this.editingId.set(b.id);
+    this.form.setValue({
+      title: b.title,
+      isbn: b.isbn,
+      price: b.price,
+      totalCopies: b.totalCopies,
+      availableCopies: b.availableCopies,
+      authorId: b.authorId,
+      categoryId: b.categoryId,
+    });
+    this.formOpen.set(true);
+  }
+
+  protected save(): void {
+    const v = this.form.getRawValue();
+    if (this.form.invalid || v.availableCopies > v.totalCopies) {
+      this.form.markAllAsTouched();
+      this.error.set(v.availableCopies > v.totalCopies ? 'Available copies cannot exceed total copies.' : null);
+      return;
+    }
+    const id = this.editingId();
+    this.saving.set(true);
+    this.error.set(null);
+    const request = id ? this.api.update<Book>('books', id, v) : this.api.create<Book>('books', v);
+    request.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.formOpen.set(false);
+        this.message.set(id ? 'Book updated.' : 'Book created.');
+        this.pager.load();
+      },
+      error: (e: unknown) => {
+        this.saving.set(false);
+        this.error.set(errorMessage(e));
+      },
+    });
+  }
+
+  protected remove(b: Book): void {
+    if (!confirm(`Delete "${b.title}"?`)) return;
+    this.error.set(null);
+    this.api.remove('books', b.id).subscribe({
+      next: () => {
+        this.message.set('Book deleted.');
+        this.pager.load();
+      },
+      error: (e: unknown) => this.error.set(errorMessage(e)),
+    });
+  }
+}

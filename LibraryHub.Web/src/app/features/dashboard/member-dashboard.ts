@@ -1,0 +1,99 @@
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { Book, Loan } from '../../core/models/library.models';
+import { AdminApi } from '../admin/admin-api';
+
+@Component({
+  selector: 'app-member-dashboard',
+  imports: [RouterLink, DatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="page-head">
+      <div>
+        <h1>Hello, {{ firstName() }}</h1>
+        <p class="muted">Here is what you have borrowed and what is due.</p>
+      </div>
+      <a class="primary" routerLink="/member/books">Browse books</a>
+    </header>
+
+    <div class="stat-grid">
+      <a class="stat" routerLink="/member/loans">
+        <span class="muted">Borrowed now</span>
+        <strong>{{ loaded() ? active().length : '…' }}</strong>
+      </a>
+      <a class="stat" routerLink="/member/loans">
+        <span class="muted">Overdue</span>
+        <strong [class.late]="overdue().length > 0">{{ loaded() ? overdue().length : '…' }}</strong>
+      </a>
+      <a class="stat" routerLink="/member/loans">
+        <span class="muted">Returned</span>
+        <strong>{{ loaded() ? returned() : '…' }}</strong>
+      </a>
+    </div>
+
+    <section class="panel">
+      <h2>Due soon</h2>
+      @if (active().length === 0) {
+        <p class="muted">You have no books out. Browse the catalogue to find your next read.</p>
+      } @else {
+        <ul class="plain">
+          @for (l of active(); track l.id) {
+            <li>
+              {{ bookTitle(l.bookId) }}
+              <span class="badge" [class.warn]="isLate(l)">
+                {{ isLate(l) ? 'Overdue since' : 'Due' }} {{ l.dueDate | date: 'mediumDate' }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Quick links</h2>
+      <div class="form-actions">
+        <a class="primary" routerLink="/member/books">Browse books</a>
+        <a class="primary" routerLink="/member/loans">My loans</a>
+        <a class="primary" routerLink="/member/account">My account</a>
+      </div>
+    </section>
+  `,
+})
+export class MemberDashboard {
+  private readonly api = inject(AdminApi);
+  private readonly auth = inject(AuthService);
+
+  private readonly loans = signal<Loan[]>([]);
+  private readonly books = signal<Book[]>([]);
+  protected readonly loaded = signal(false);
+
+  protected readonly firstName = computed(() => this.auth.user()?.fullName?.split(' ')[0] ?? 'there');
+  protected readonly active = computed(() =>
+    this.loans()
+      .filter((l) => !l.returnDate)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+  );
+  protected readonly overdue = computed(() => this.active().filter((l) => this.isLate(l)));
+  protected readonly returned = computed(() => this.loans().filter((l) => l.returnDate).length);
+
+  constructor() {
+    this.api.list<Loan>('loans', 1, 100).subscribe({
+      next: (r) => {
+        this.loans.set(r.data);
+        this.loaded.set(true);
+      },
+      error: () => this.loaded.set(true),
+    });
+    this.api.list<Book>('books', 1, 100).subscribe({ next: (r) => this.books.set(r.data), error: () => undefined });
+  }
+
+  protected bookTitle(id: number): string {
+    return this.books().find((b) => b.id === id)?.title ?? `Book #${id}`;
+  }
+
+  protected isLate(l: Loan): boolean {
+    return new Date(l.dueDate).getTime() < Date.now();
+  }
+}

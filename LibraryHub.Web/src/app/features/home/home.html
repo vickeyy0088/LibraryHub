@@ -1,0 +1,91 @@
+<div class="home">
+  <header class="nav">
+    <a class="logo" routerLink="/" aria-label="LibraryHub home">
+      <span class="logo-mark" aria-hidden="true">L</span>
+      <span class="logo-text">Library<span>Hub</span></span>
+    </a>
+
+    <nav class="links" aria-label="Primary">
+      <a routerLink="/">Home</a>
+      <a href="#features">Features</a>
+      <a href="#roles">Who it's for</a>
+    </nav>
+
+    <div class="actions">
+      @if (auth.isAuthenticated()) {
+        <a class="btn btn-solid" [routerLink]="dashboardUrl()">Go to dashboard</a>
+      } @else {
+        <a class="btn btn-link" routerLink="/login">Login</a>
+        <a class="btn btn-solid" routerLink="/register">Sign up</a>
+      }
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="pill"><span class="dot" aria-hidden="true"></span>Verified study spaces</p>
+      <h1>Find Your <span class="accent">Perfect</span><br />Study Space</h1>
+      <p class="lead">
+        Discover verified libraries, coworking seats and study cafés.<br />
+        Real-time availability, no waiting, no hassle.
+      </p>
+
+      <div class="cta">
+        @if (auth.isAuthenticated()) {
+          <a class="btn btn-solid btn-lg" [routerLink]="dashboardUrl()">Open my dashboard</a>
+        } @else {
+          <a class="btn btn-solid btn-lg" routerLink="/register">Create free account</a>
+          <a class="btn btn-ghost btn-lg" routerLink="/login">I already have an account</a>
+        }
+      </div>
+
+      <ul class="stats" aria-label="Highlights">
+        <li><strong>5</strong> Cities</li>
+        <li><strong>24×7</strong> Access</li>
+        <li><strong>Instant</strong> Updates</li>
+      </ul>
+    </section>
+
+    <section id="features" class="section">
+      <h2>Everything a study space needs</h2>
+      <div class="grid">
+        <article class="tile">
+          <h3>High-speed WiFi</h3>
+          <p>Stay connected with reliable internet at every partner library.</p>
+        </article>
+        <article class="tile">
+          <h3>AC rooms</h3>
+          <p>Comfortable, quiet rooms built for long focused sessions.</p>
+        </article>
+        <article class="tile">
+          <h3>Power backup</h3>
+          <p>Never lose your progress to an outage.</p>
+        </article>
+        <article class="tile">
+          <h3>Safe lockers</h3>
+          <p>Keep your belongings secure while you study.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="roles" class="section">
+      <h2>One platform, three roles</h2>
+      <div class="grid three">
+        <article class="tile">
+          <h3>Members</h3>
+          <p>Browse libraries and manage your study membership.</p>
+        </article>
+        <article class="tile">
+          <h3>Librarians</h3>
+          <p>Run your library, books and members from one place.</p>
+        </article>
+        <article class="tile">
+          <h3>Admins</h3>
+          <p>Oversee users, libraries and platform activity.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">© LibraryHub</footer>
+</div>

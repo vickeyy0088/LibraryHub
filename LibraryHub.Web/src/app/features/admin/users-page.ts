@@ -1,0 +1,121 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { errorMessage } from '../../core/auth/api-error';
+import { ManagedUser } from '../../core/models/library.models';
+import { AdminApi, Pager } from './admin-api';
+import { PagerBar } from './pager-bar';
+
+const ROLES = ['Admin', 'Librarian', 'Member'] as const;
+
+@Component({
+  selector: 'app-users-page',
+  imports: [PagerBar],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="page-head">
+      <div>
+        <h1>Users &amp; roles</h1>
+        <p class="muted">See every account and control who can do what.</p>
+      </div>
+    </header>
+
+    @if (message(); as m) {
+      <p class="alert success" role="status">{{ m }}</p>
+    }
+    @if (error(); as e) {
+      <p class="alert error" role="alert">{{ e }}</p>
+    }
+
+    <section class="panel">
+      <input
+        class="search"
+        type="search"
+        placeholder="Search users, press Enter…"
+        aria-label="Search users"
+        (keyup.enter)="pager.find(q.value)"
+        #q
+      />
+      @if (pager.error(); as e) {
+        <p class="alert error">{{ e }}</p>
+      }
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Roles</th>
+              <th class="actions-col">Toggle role</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of pager.items(); track u.id) {
+              <tr>
+                <td>{{ u.fullName }}</td>
+                <td class="muted">{{ u.email }}</td>
+                <td>
+                  @for (r of u.roles; track r) {
+                    <span class="badge">{{ r }}</span>
+                  } @empty {
+                    <span class="muted">none</span>
+                  }
+                </td>
+                <td class="actions-col">
+                  @for (r of roles; track r) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.on]="u.roles.includes(r)"
+                      [disabled]="busy() === u.id + r"
+                      (click)="toggle(u, r)"
+                      [attr.aria-pressed]="u.roles.includes(r)"
+                    >
+                      {{ r }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="muted">{{ pager.loading() ? 'Loading…' : 'No users found.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pager-bar [pager]="pager" />
+    </section>
+  `,
+})
+export class UsersPage {
+  private readonly api = inject(AdminApi);
+  protected readonly pager = new Pager<ManagedUser>(this.api, 'users');
+  protected readonly roles = ROLES;
+  protected readonly busy = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly message = signal<string | null>(null);
+
+  constructor() {
+    this.pager.load();
+  }
+
+  protected toggle(user: ManagedUser, role: string): void {
+    const has = user.roles.includes(role);
+    if (has && !confirm(`Remove ${role} from ${user.fullName}?`)) return;
+    this.busy.set(user.id + role);
+    this.error.set(null);
+    const request = has
+      ? this.api.remove(`users/${user.id}/roles`, role)
+      : this.api.post(`users/${user.id}/roles`, { role });
+    request.subscribe({
+      next: () => {
+        this.busy.set(null);
+        this.message.set(`${role} ${has ? 'removed from' : 'assigned to'} ${user.fullName}.`);
+        this.pager.load();
+      },
+      error: (e: unknown) => {
+        this.busy.set(null);
+        this.error.set(errorMessage(e));
+      },
+    });
+  }
+}

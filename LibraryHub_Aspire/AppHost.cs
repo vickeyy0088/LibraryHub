@@ -1,4 +1,5 @@
 var builder = DistributedApplication.CreateBuilder(args);
+//  dotnet run --project .\LibraryHub_Aspire\LibraryHub_Aspire.csproj
 
 // 1. Create PostgreSQL server
 var postgres = builder
@@ -23,12 +24,21 @@ var migrationService = builder
     .WaitFor(database);
 
 // 5. Start LibraryHub API after migration completes
-builder
+var api = builder
     .AddProject<Projects.LibraryHub>("libraryhub-api")
     .WithReference(database)
     .WithReference(cache)
     .WaitFor(cache)  // Waits for the Redis cache to be ready before starting the LibraryHub API
     .WaitForCompletion(migrationService);
 
-// 6. Run Aspire
+// 6. Start the Angular frontend (npm start -> ng serve) once the API is up.
+//    The API address reaches proxy.conf.js through the services__libraryhub-api__* env vars.
+builder
+    .AddJavaScriptApp("libraryhub-web", "../LibraryHub.Web", "start")
+    .WithReference(api)
+    .WaitFor(api)
+    .WithHttpEndpoint(port: 4200, isProxied: false)
+    .WithExternalHttpEndpoints();
+
+// 7. Run Aspire
 builder.Build().Run();

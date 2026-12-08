@@ -18,6 +18,10 @@ export class AdminApi {
       .pipe(map(unwrap));
   }
 
+  getOne<T>(path: string): Observable<T> {
+    return this.http.get<ApiResponse<T>>(`${API_URL}/${path}`).pipe(map(unwrap));
+  }
+
   create<T>(path: string, body: unknown): Observable<T> {
     return this.http.post<ApiResponse<T>>(`${API_URL}/${path}`, body).pipe(map(unwrap));
   }

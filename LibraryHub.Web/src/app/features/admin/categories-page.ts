@@ -4,6 +4,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/auth/api-error';
 import { Category } from '../../core/models/library.models';
+import { ConfirmService } from '../../shared/confirm';
+import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
 
@@ -19,10 +21,6 @@ import { PagerBar } from './pager-bar';
       </div>
       <button type="button" class="primary" (click)="startCreate()">+ Add category</button>
     </header>
-
-    @if (message(); as m) {
-      <p class="alert success" role="status">{{ m }}</p>
-    }
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
@@ -96,13 +94,14 @@ import { PagerBar } from './pager-bar';
 })
 export class CategoriesPage {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(ConfirmService);
   protected readonly canDelete = inject(AuthService).hasAnyRole('Admin');
   protected readonly pager = new Pager<Category>(this.api, 'categories');
   protected readonly formOpen = signal(false);
   protected readonly editingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -142,7 +141,7 @@ export class CategoriesPage {
       next: () => {
         this.saving.set(false);
         this.formOpen.set(false);
-        this.message.set(id ? 'Category updated.' : 'Category created.');
+        this.toast.success(id ? 'Category updated.' : 'Category created.');
         this.pager.load();
       },
       error: (e: unknown) => {
@@ -153,14 +152,15 @@ export class CategoriesPage {
   }
 
   protected remove(c: Category): void {
-    if (!confirm(`Delete category "${c.name}"?`)) return;
-    this.error.set(null);
-    this.api.remove('categories', c.id).subscribe({
-      next: () => {
-        this.message.set('Category deleted.');
-        this.pager.load();
-      },
-      error: (e: unknown) => this.error.set(errorMessage(e)),
+    this.dialog.ask(`Delete category "${c.name}"?`, () => {
+      this.error.set(null);
+      this.api.remove('categories', c.id).subscribe({
+        next: () => {
+          this.toast.success('Category deleted.');
+          this.pager.load();
+        },
+        error: (e: unknown) => this.error.set(errorMessage(e)),
+      });
     });
   }
 }

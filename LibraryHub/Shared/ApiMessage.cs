@@ -15,6 +15,7 @@
             public const string InvalidRefreshToken = "Invalid or expired refresh token.";
             public const string LogoutSuccess = "Logout successful.";
             public const string PasswordChanged = "Password changed successfully.";
+            public const string ProfileUpdated = "Profile updated successfully.";
             public const string PasswordChangeFailed = "Password change failed.";
             public const string GetUserData = "User profile retrieved successfully.";
             public const string UserNotFound = "User not found.";

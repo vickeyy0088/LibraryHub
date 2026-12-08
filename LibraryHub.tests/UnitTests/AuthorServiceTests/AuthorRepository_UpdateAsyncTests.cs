@@ -25,7 +25,7 @@ public class AuthorRepository_UpdateAsyncTests
 
         _dbContext = new ApplicationDbContext(options);
         _loggerMock = new Mock<ILogger<AuthorRepository>>();
-        _authorRepository = new AuthorRepository(_dbContext, _loggerMock.Object, new Mock<ICacheHelper>().Object);
+        _authorRepository = new AuthorRepository(_dbContext, _loggerMock.Object, new PassThroughCacheHelper());
     }
 
     [Theory]

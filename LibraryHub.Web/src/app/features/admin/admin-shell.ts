@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { HealthDot } from '../../shared/health';
 import { BackButton } from '../../shared/back-button';
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, BackButton],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, BackButton, HealthDot],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="admin">
@@ -24,6 +25,11 @@ import { BackButton } from '../../shared/back-button';
             >
           }
         </nav>
+        @if (!isMember) {
+          <a class="health-link" [routerLink]="base + '/health'" aria-label="System health">
+            <app-health-dot />
+          </a>
+        }
         <div class="admin-me">
           @if (auth.user(); as user) {
             <strong>{{ user.fullName }}</strong>
@@ -46,6 +52,7 @@ export class AdminShell {
     this.auth.loadCurrentUser().subscribe({ error: () => undefined });
   }
 
+  protected readonly isMember = inject(ActivatedRoute).snapshot.data['base'] === '/member';
   protected readonly base = inject(ActivatedRoute).snapshot.data['base'] as string;
 
   protected readonly nav =
@@ -54,6 +61,7 @@ export class AdminShell {
           { path: this.base, label: 'Overview' },
           { path: `${this.base}/books`, label: 'Browse books' },
           { path: `${this.base}/loans`, label: 'My loans' },
+          { path: `${this.base}/profile`, label: 'My profile' },
           { path: `${this.base}/account`, label: 'My account' },
         ]
       : [

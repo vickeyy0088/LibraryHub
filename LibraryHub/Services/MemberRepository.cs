@@ -55,6 +55,32 @@ public class MemberRepository(
             .Ok(ApiMessage.Members.GetAll, members);
     }
 
+    public async Task<ApiResponse<MemberResponseDto?>> GetByUserIdAsync(string applicationUserId)
+    {
+        var member = await _context.Members
+            .AsNoTracking()
+            .Where(m => m.ApplicationUserId == applicationUserId)
+            .Select(m => new MemberResponseDto
+            {
+                Id = m.Id,
+                MembershipNumber = m.MembershipNumber,
+                ApplicationUserId = m.ApplicationUserId,
+                FullName = m.ApplicationUser.FullName,
+                Email = m.ApplicationUser.Email,
+                MembershipDate = m.MembershipDate,
+                IsActive = m.IsActive
+            })
+            .FirstOrDefaultAsync();
+
+        if (member == null)
+        {
+            _logger.LogWarning("No member record for user {UserId}", applicationUserId);
+            return ApiResponse<MemberResponseDto?>.Fail(ApiMessage.Members.NotFound);
+        }
+
+        return ApiResponse<MemberResponseDto?>.Ok(ApiMessage.Members.GetById, member);
+    }
+
     public async Task<ApiResponse<MemberResponseDto?>> GetByIdAsync(int id)
     {
         if (id <= 0)

@@ -19,7 +19,7 @@ public class BookRepository_GetByIdAsyncTests
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         _dbContext = new ApplicationDbContext(options);
-        _repository = new BookRepository(_dbContext, new Mock<ILogger<BookRepository>>().Object, new Mock<ICacheHelper>().Object);
+        _repository = new BookRepository(_dbContext, new Mock<ILogger<BookRepository>>().Object, new PassThroughCacheHelper());
     }
 
     [Theory]

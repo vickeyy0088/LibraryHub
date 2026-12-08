@@ -8,6 +8,7 @@ public interface IMemberRepository
 {
     Task<ApiResponse<PaginationResponseDto<MemberResponseDto>>> GetAllAsync(PaginationParams query);
     Task<ApiResponse<MemberResponseDto?>> GetByIdAsync(int id);
+    Task<ApiResponse<MemberResponseDto?>> GetByUserIdAsync(string applicationUserId);
     Task<ApiResponse<MemberResponseDto>> CreateAsync(MemberCreateDto request);
     Task<ApiResponse<MemberResponseDto>> UpdateAsync(int id, MemberUpdateDto request);
     Task<ApiResponse<bool>> DeleteAsync(int id);

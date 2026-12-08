@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { errorMessage } from '../../core/auth/api-error';
 import { ManagedUser } from '../../core/models/library.models';
+import { ConfirmService } from '../../shared/confirm';
+import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
 
@@ -17,10 +19,6 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
         <p class="muted">See every account and control who can do what.</p>
       </div>
     </header>
-
-    @if (message(); as m) {
-      <p class="alert success" role="status">{{ m }}</p>
-    }
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
@@ -88,11 +86,12 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
 })
 export class UsersPage {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(ConfirmService);
   protected readonly pager = new Pager<ManagedUser>(this.api, 'users');
   protected readonly roles = ROLES;
   protected readonly busy = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
 
   constructor() {
     this.pager.load();
@@ -100,7 +99,16 @@ export class UsersPage {
 
   protected toggle(user: ManagedUser, role: string): void {
     const has = user.roles.includes(role);
-    if (has && !confirm(`Remove ${role} from ${user.fullName}?`)) return;
+    if (has) {
+      this.dialog.ask(`Remove ${role} from ${user.fullName}?`, () => this.applyRole(user, role, true), {
+        confirmLabel: 'Remove',
+      });
+      return;
+    }
+    this.applyRole(user, role, false);
+  }
+
+  private applyRole(user: ManagedUser, role: string, has: boolean): void {
     this.busy.set(user.id + role);
     this.error.set(null);
     const request = has
@@ -109,7 +117,7 @@ export class UsersPage {
     request.subscribe({
       next: () => {
         this.busy.set(null);
-        this.message.set(`${role} ${has ? 'removed from' : 'assigned to'} ${user.fullName}.`);
+        this.toast.success(`${role} ${has ? 'removed from' : 'assigned to'} ${user.fullName}.`);
         this.pager.load();
       },
       error: (e: unknown) => {

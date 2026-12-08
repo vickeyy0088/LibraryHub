@@ -4,12 +4,15 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/auth/api-error';
 import { ManagedUser, Member } from '../../core/models/library.models';
+import { RouterLink } from '@angular/router';
+import { ConfirmService } from '../../shared/confirm';
+import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
 
 @Component({
   selector: 'app-members-page',
-  imports: [ReactiveFormsModule, PagerBar, DatePipe],
+  imports: [ReactiveFormsModule, PagerBar, DatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
@@ -19,10 +22,6 @@ import { PagerBar } from './pager-bar';
       </div>
       <button type="button" class="primary" (click)="startCreate()">+ Add member</button>
     </header>
-
-    @if (message(); as m) {
-      <p class="alert success" role="status">{{ m }}</p>
-    }
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
@@ -88,7 +87,9 @@ import { PagerBar } from './pager-bar';
           <tbody>
             @for (m of pager.items(); track m.id) {
               <tr>
-                <td>{{ m.membershipNumber }}</td>
+                <td>
+                  <a [routerLink]="[m.id]">{{ m.membershipNumber }}</a>
+                </td>
                 <td>{{ m.fullName || '—' }}</td>
                 <td class="muted">{{ m.email || '—' }}</td>
                 <td class="muted">{{ m.membershipDate | date: 'mediumDate' }}</td>
@@ -116,6 +117,8 @@ import { PagerBar } from './pager-bar';
 })
 export class MembersPage {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(ConfirmService);
   protected readonly canDelete = inject(AuthService).hasAnyRole('Admin');
   protected readonly pager = new Pager<Member>(this.api, 'members');
   protected readonly users = signal<ManagedUser[]>([]);
@@ -123,7 +126,6 @@ export class MembersPage {
   protected readonly editingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     applicationUserId: [''],
@@ -173,7 +175,7 @@ export class MembersPage {
       next: () => {
         this.saving.set(false);
         this.formOpen.set(false);
-        this.message.set(id ? 'Member updated.' : 'Member created.');
+        this.toast.success(id ? 'Member updated.' : 'Member created.');
         this.pager.load();
       },
       error: (e: unknown) => {
@@ -184,14 +186,15 @@ export class MembersPage {
   }
 
   protected remove(m: Member): void {
-    if (!confirm(`Delete member ${m.membershipNumber}?`)) return;
-    this.error.set(null);
-    this.api.remove('members', m.id).subscribe({
-      next: () => {
-        this.message.set('Member deleted.');
-        this.pager.load();
-      },
-      error: (e: unknown) => this.error.set(errorMessage(e)),
+    this.dialog.ask(`Delete member ${m.membershipNumber}?`, () => {
+      this.error.set(null);
+      this.api.remove('members', m.id).subscribe({
+        next: () => {
+          this.toast.success('Member deleted.');
+          this.pager.load();
+        },
+        error: (e: unknown) => this.error.set(errorMessage(e)),
+      });
     });
   }
 }

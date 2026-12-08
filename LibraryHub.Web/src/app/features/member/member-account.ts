@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { errorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { ToastService } from '../../shared/toast';
 import { AdminApi } from '../admin/admin-api';
 
 function matches(group: AbstractControl): ValidationErrors | null {
@@ -48,9 +49,6 @@ function matches(group: AbstractControl): ValidationErrors | null {
 
     <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <h2 class="span-2">Change password</h2>
-      @if (message(); as m) {
-        <p class="alert success span-2" role="status">{{ m }}</p>
-      }
       @if (error(); as e) {
         <p class="alert error span-2" role="alert">{{ e }}</p>
       }
@@ -83,10 +81,10 @@ function matches(group: AbstractControl): ValidationErrors | null {
 export class MemberAccount {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
@@ -104,11 +102,10 @@ export class MemberAccount {
     }
     this.saving.set(true);
     this.error.set(null);
-    this.message.set(null);
     this.api.post('auth/change-password', this.form.getRawValue()).subscribe({
       next: () => {
         this.saving.set(false);
-        this.message.set('Password updated.');
+        this.toast.success('Password updated.');
         this.form.reset();
       },
       error: (e: unknown) => {

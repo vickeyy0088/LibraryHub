@@ -199,6 +199,33 @@ public class AuthService(
         return ApiResponse<bool>.Ok(ApiMessage.Auth.PasswordChanged, true);
     }
 
+    public async Task<ApiResponse<object?>> UpdateProfileAsync(
+        string userId, UpdateProfileRequestDto request)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user == null)
+        {
+            _logger.LogWarning("Profile update failed: user not found. {UserId}", userId);
+            return ApiResponse<object?>.Fail(ApiMessage.Auth.UserNotFound);
+        }
+
+        user.FullName = request.FullName.Trim();
+        var result = await _userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            _logger.LogWarning("Profile update failed for {UserId}. Errors: {Errors}",
+                userId, string.Join(", ", result.Errors.Select(e => e.Code)));
+            return ApiResponse<object?>.Fail(ApiMessage.Common.InvalidRequest);
+        }
+
+        _logger.LogInformation("Profile updated for {UserId}", userId);
+        return await GetCurrentUserAsync(userId) is { Success: true } current
+            ? ApiResponse<object?>.Ok(ApiMessage.Auth.ProfileUpdated, current.Data)
+            : ApiResponse<object?>.Fail(ApiMessage.Auth.UserNotFound);
+    }
+
     public async Task<ApiResponse<object?>> GetCurrentUserAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);

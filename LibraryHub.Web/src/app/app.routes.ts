@@ -9,9 +9,19 @@ const sharedStaffPages: Routes = [
     loadComponent: () => import('./features/admin/books-page').then((m) => m.BooksPage),
   },
   {
+    path: 'books/:id',
+    title: 'Book · LibraryHub',
+    loadComponent: () => import('./features/detail/book-detail').then((m) => m.BookDetail),
+  },
+  {
     path: 'authors',
     title: 'Authors · LibraryHub',
     loadComponent: () => import('./features/admin/authors-page').then((m) => m.AuthorsPage),
+  },
+  {
+    path: 'authors/:id',
+    title: 'Author · LibraryHub',
+    loadComponent: () => import('./features/detail/author-detail').then((m) => m.AuthorDetail),
   },
   {
     path: 'categories',
@@ -24,9 +34,19 @@ const sharedStaffPages: Routes = [
     loadComponent: () => import('./features/admin/members-page').then((m) => m.MembersPage),
   },
   {
+    path: 'members/:id',
+    title: 'Member · LibraryHub',
+    loadComponent: () => import('./features/detail/member-detail').then((m) => m.MemberDetail),
+  },
+  {
     path: 'loans',
     title: 'Loans · LibraryHub',
     loadComponent: () => import('./features/admin/loans-page').then((m) => m.LoansPage),
+  },
+  {
+    path: 'health',
+    title: 'System health · LibraryHub',
+    loadComponent: () => import('./features/admin/health-page').then((m) => m.HealthPage),
   },
   {
     path: 'reports',
@@ -71,6 +91,17 @@ export const routes: Routes = [
         path: 'books',
         title: 'Browse books · LibraryHub',
         loadComponent: () => import('./features/member/member-books').then((m) => m.MemberBooks),
+      },
+      {
+        path: 'books/:id',
+        title: 'Book · LibraryHub',
+        loadComponent: () => import('./features/detail/book-detail').then((m) => m.BookDetail),
+      },
+      {
+        path: 'profile',
+        title: 'My profile · LibraryHub',
+        loadComponent: () =>
+          import('./features/member/member-profile').then((m) => m.MemberProfile),
       },
       {
         path: 'loans',

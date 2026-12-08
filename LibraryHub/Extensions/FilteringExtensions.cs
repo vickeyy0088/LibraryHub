@@ -29,12 +29,18 @@ public static class FilterExtensions
                 property,
                 Expression.Constant(null, typeof(string)));
 
+            // Case-insensitive: x.Title.ToLower().Contains("harry"). Both sides are lowered so
+            // "Peace" finds "War and Peace" and matches the lower-cased cache keys.
+            var lowered = Expression.Call(
+                property,
+                typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!);
+
             var contains = Expression.Call(
-                property,                     // The target object (x.Title).
+                lowered,
                 typeof(string).GetMethod(     // Uses reflection to locate string.Contains(string)
                     nameof(string.Contains),
                     new[] { typeof(string) })!,
-                Expression.Constant(search));   // The argument passed into .Contains(...) (e.g., "Harry").
+                Expression.Constant(search.ToLowerInvariant()));   // The argument passed into .Contains(...) (e.g., "harry").
 
             var condition = Expression.AndAlso(notNull, contains);  // Performs a short-circuiting conditional && operation. ((x.Title != null && x.Title.Contains("Harry")))
 

@@ -3,12 +3,15 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/auth/api-error';
 import { Author, Book, Category } from '../../core/models/library.models';
+import { RouterLink } from '@angular/router';
+import { ConfirmService } from '../../shared/confirm';
+import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
 
 @Component({
   selector: 'app-books-page',
-  imports: [ReactiveFormsModule, PagerBar],
+  imports: [ReactiveFormsModule, PagerBar, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
@@ -18,10 +21,6 @@ import { PagerBar } from './pager-bar';
       </div>
       <button type="button" class="primary" (click)="startCreate()">+ Add book</button>
     </header>
-
-    @if (message(); as m) {
-      <p class="alert success" role="status">{{ m }}</p>
-    }
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
@@ -111,7 +110,9 @@ import { PagerBar } from './pager-bar';
           <tbody>
             @for (b of pager.items(); track b.id) {
               <tr>
-                <td>{{ b.title }}</td>
+                <td>
+                  <a [routerLink]="[b.id]">{{ b.title }}</a>
+                </td>
                 <td class="muted">{{ b.isbn }}</td>
                 <td>{{ b.authorName }}</td>
                 <td>{{ b.categoryName }}</td>
@@ -142,6 +143,8 @@ import { PagerBar } from './pager-bar';
 })
 export class BooksPage {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(ConfirmService);
   protected readonly canDelete = inject(AuthService).hasAnyRole('Admin');
   protected readonly pager = new Pager<Book>(this.api, 'books');
   protected readonly authors = signal<Author[]>([]);
@@ -150,7 +153,6 @@ export class BooksPage {
   protected readonly editingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
@@ -203,7 +205,7 @@ export class BooksPage {
       next: () => {
         this.saving.set(false);
         this.formOpen.set(false);
-        this.message.set(id ? 'Book updated.' : 'Book created.');
+        this.toast.success(id ? 'Book updated.' : 'Book created.');
         this.pager.load();
       },
       error: (e: unknown) => {
@@ -214,14 +216,15 @@ export class BooksPage {
   }
 
   protected remove(b: Book): void {
-    if (!confirm(`Delete "${b.title}"?`)) return;
-    this.error.set(null);
-    this.api.remove('books', b.id).subscribe({
-      next: () => {
-        this.message.set('Book deleted.');
-        this.pager.load();
-      },
-      error: (e: unknown) => this.error.set(errorMessage(e)),
+    this.dialog.ask(`Delete "${b.title}"?`, () => {
+      this.error.set(null);
+      this.api.remove('books', b.id).subscribe({
+        next: () => {
+          this.toast.success('Book deleted.');
+          this.pager.load();
+        },
+        error: (e: unknown) => this.error.set(errorMessage(e)),
+      });
     });
   }
 }

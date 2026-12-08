@@ -3,6 +3,7 @@ using LibraryHub.DTOs.Pagination;
 using LibraryHub.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace LibraryHub.Controllers;
 
@@ -18,6 +19,17 @@ public class MembersController(IMemberRepository repo) : ControllerBase
     {
         var members = await _repo.GetAllAsync(query);
         return Ok(members);
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> GetMine()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        var member = await _repo.GetByUserIdAsync(userId);
+        return Ok(member);
     }
 
     [HttpGet("{id:int}")]

@@ -58,6 +58,21 @@ public class AuthController(IAuthService service) : ControllerBase
         return Ok(result);
     }
 
+    [HttpPut("me")]
+    [Authorize]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequestDto request)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized(
+                ApiResponse<object>.Fail(ApiMessage.Common.Unauthorized));
+        }
+
+        return Ok(await _service.UpdateProfileAsync(userId, request));
+    }
+
     [HttpGet("me")]
     [Authorize]
     public async Task<IActionResult> GetCurrentUser()

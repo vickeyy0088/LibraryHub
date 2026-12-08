@@ -3,12 +3,15 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/auth/api-error';
 import { Author } from '../../core/models/library.models';
+import { RouterLink } from '@angular/router';
+import { ConfirmService } from '../../shared/confirm';
+import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
 
 @Component({
   selector: 'app-authors-page',
-  imports: [ReactiveFormsModule, PagerBar],
+  imports: [ReactiveFormsModule, PagerBar, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
@@ -18,10 +21,6 @@ import { PagerBar } from './pager-bar';
       </div>
       <button type="button" class="primary" (click)="startCreate()">+ Add author</button>
     </header>
-
-    @if (message(); as m) {
-      <p class="alert success" role="status">{{ m }}</p>
-    }
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
@@ -74,7 +73,9 @@ import { PagerBar } from './pager-bar';
           <tbody>
             @for (a of pager.items(); track a.id) {
               <tr>
-                <td>{{ a.firstName }} {{ a.lastName }}</td>
+                <td>
+                  <a [routerLink]="[a.id]">{{ a.firstName }} {{ a.lastName }}</a>
+                </td>
                 <td class="muted clip">{{ a.biography || '—' }}</td>
                 <td class="actions-col">
                   <button type="button" class="link" (click)="startEdit(a)">Edit</button>
@@ -97,13 +98,14 @@ import { PagerBar } from './pager-bar';
 })
 export class AuthorsPage {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(ConfirmService);
   protected readonly canDelete = inject(AuthService).hasAnyRole('Admin');
   protected readonly pager = new Pager<Author>(this.api, 'authors');
   protected readonly formOpen = signal(false);
   protected readonly editingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -144,7 +146,7 @@ export class AuthorsPage {
       next: () => {
         this.saving.set(false);
         this.formOpen.set(false);
-        this.message.set(id ? 'Author updated.' : 'Author created.');
+        this.toast.success(id ? 'Author updated.' : 'Author created.');
         this.pager.load();
       },
       error: (e: unknown) => {
@@ -155,14 +157,15 @@ export class AuthorsPage {
   }
 
   protected remove(a: Author): void {
-    if (!confirm(`Delete ${a.firstName} ${a.lastName}?`)) return;
-    this.error.set(null);
-    this.api.remove('authors', a.id).subscribe({
-      next: () => {
-        this.message.set('Author deleted.');
-        this.pager.load();
-      },
-      error: (e: unknown) => this.error.set(errorMessage(e)),
+    this.dialog.ask(`Delete ${a.firstName} ${a.lastName}?`, () => {
+      this.error.set(null);
+      this.api.remove('authors', a.id).subscribe({
+        next: () => {
+          this.toast.success('Author deleted.');
+          this.pager.load();
+        },
+        error: (e: unknown) => this.error.set(errorMessage(e)),
+      });
     });
   }
 }

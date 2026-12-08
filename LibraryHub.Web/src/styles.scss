@@ -791,3 +791,19 @@ dl.kv {
     outline-offset: 2px;
   }
 }
+
+.admin-side .health-link {
+  display: block;
+  margin-top: auto;
+  padding: 8px 12px;
+  text-decoration: none;
+  border-radius: 8px;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+}
+
+.admin-side .health-link + .admin-me {
+  margin-top: 8px;
+}

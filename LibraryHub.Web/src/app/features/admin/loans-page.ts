@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { errorMessage } from '../../core/auth/api-error';
 import { Book, Loan, Member } from '../../core/models/library.models';
+import { ConfirmService } from '../../shared/confirm';
+import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
 
@@ -18,10 +20,6 @@ import { PagerBar } from './pager-bar';
       </div>
       <button type="button" class="primary" (click)="startCreate()">+ Issue loan</button>
     </header>
-
-    @if (message(); as m) {
-      <p class="alert success" role="status">{{ m }}</p>
-    }
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
@@ -120,6 +118,8 @@ import { PagerBar } from './pager-bar';
 })
 export class LoansPage {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(ConfirmService);
   protected readonly pager = new Pager<Loan>(this.api, 'loans');
   protected readonly overdue = signal<Loan[]>([]);
   protected readonly overdueOnly = signal(false);
@@ -128,7 +128,6 @@ export class LoansPage {
   protected readonly formOpen = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
   protected readonly today = new Date().toISOString().slice(0, 10);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -190,7 +189,7 @@ export class LoansPage {
       next: () => {
         this.saving.set(false);
         this.formOpen.set(false);
-        this.message.set('Loan issued.');
+        this.toast.success('Loan issued.');
         this.refresh();
         this.api.list<Book>('books', 1, 100).subscribe({ next: (r) => this.books.set(r.data) });
       },
@@ -205,7 +204,7 @@ export class LoansPage {
     this.error.set(null);
     this.api.put(`loans/${l.id}/return`).subscribe({
       next: () => {
-        this.message.set('Book returned.');
+        this.toast.success('Book returned.');
         this.refresh();
       },
       error: (e: unknown) => this.error.set(errorMessage(e)),

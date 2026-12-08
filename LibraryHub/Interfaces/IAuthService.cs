@@ -11,4 +11,5 @@ public interface IAuthService
     Task<ApiResponse<bool>> LogoutAsync(string refreshToken);
     Task<ApiResponse<bool>> ChangePasswordAsync(string userId, ChangePasswordRequestDto request);
     Task<ApiResponse<object?>> GetCurrentUserAsync(string userId);
+    Task<ApiResponse<object?>> UpdateProfileAsync(string userId, UpdateProfileRequestDto request);
 }

@@ -107,6 +107,23 @@
             public const string CopiesError = "No available copies of the book to loan.";
             public const string UserIdMissing = "User authentication is required.";
             public const string AlreadyReturned = "This loan has already been returned.";
+            public const string MemberProfileNotFound = "No active member profile is linked to your account.";
+            public const string AlreadyBorrowed = "You already have this book on loan.";
+        }
+
+        public static class BorrowRequests
+        {
+            public const string GetAll = "Borrow requests retrieved successfully.";
+            public const string Created = "Borrow request sent to the librarian for approval.";
+            public const string Approved = "Borrow request approved and loan issued.";
+            public const string Rejected = "Borrow request rejected.";
+            public const string NotFound = "Borrow request not found.";
+            public const string AlreadyRequested = "You already have a pending request for this book.";
+            public const string AlreadyProcessed = "This borrow request has already been processed.";
+            public const string LimitReached = "You can have at most 5 books borrowed or requested at once.";
+            public const string MemberLimitReached = "This member already has the maximum of 5 books on loan.";
+            public const string InvalidDueDate = "Choose a due date between tomorrow and 60 days from now.";
+            public const string ReasonTooLong = "The reason must be 300 characters or fewer.";
         }
 
         public static class Reports

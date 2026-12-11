@@ -13,6 +13,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Book> Books { get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Loan> Loans { get; set; }
+    public DbSet<BorrowRequest> BorrowRequests { get; set; }
     public DbSet<Test1> Test1 { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -63,6 +64,40 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(b => b.Loans)
             .HasForeignKey(l => l.BookId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<BorrowRequest>()
+            .HasQueryFilter(r => !r.Book.IsDeleted && !r.Member.IsDeleted);
+
+        builder.Entity<BorrowRequest>()
+            .HasOne(r => r.Member)
+            .WithMany()
+            .HasForeignKey(r => r.MemberId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<BorrowRequest>()
+            .HasOne(r => r.Book)
+            .WithMany()
+            .HasForeignKey(r => r.BookId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<BorrowRequest>()
+            .HasOne(r => r.Loan)
+            .WithMany()
+            .HasForeignKey(r => r.LoanId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Status doubles as a concurrency token: a second approve/reject of the same request fails to save
+        builder.Entity<BorrowRequest>()
+            .Property(r => r.Status)
+            .HasMaxLength(20)
+            .IsConcurrencyToken();
+
+        builder.Entity<BorrowRequest>()
+            .Property(r => r.RejectionReason)
+            .HasMaxLength(300);
+
+        builder.Entity<BorrowRequest>()
+            .HasIndex(r => new { r.Status, r.RequestedAt });
 
         builder.Entity<RefreshToken>()  // RefreshToken User - (1-M)
             .HasOne(x => x.User)

@@ -38,6 +38,10 @@ export class AdminApi {
     return this.http.put<ApiResponse<unknown>>(`${API_URL}/${path}`, {}).pipe(map(unwrap));
   }
 
+  putBody(path: string, body: unknown): Observable<unknown> {
+    return this.http.put<ApiResponse<unknown>>(`${API_URL}/${path}`, body).pipe(map(unwrap));
+  }
+
   post(path: string, body: unknown): Observable<unknown> {
     return this.http.post<ApiResponse<unknown>>(`${API_URL}/${path}`, body).pipe(map(unwrap));
   }

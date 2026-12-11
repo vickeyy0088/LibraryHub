@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { Loan, PopularBook } from '../../core/models/library.models';
 import { AdminApi } from '../admin/admin-api';
+import { BorrowRequests } from '../borrow/borrow-requests';
 
 interface Stat {
   label: string;
@@ -11,10 +12,10 @@ interface Stat {
 
 @Component({
   selector: 'app-librarian-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, BorrowRequests],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="page-head">
+    <header class="page-head hero">
       <div>
         <h1>Librarian desk</h1>
         <p class="muted">Today's loans, returns and catalogue in one place.</p>
@@ -30,6 +31,8 @@ interface Stat {
         </a>
       }
     </div>
+
+    <app-borrow-requests [compact]="true" />
 
     <div class="two-col">
       <section class="panel">

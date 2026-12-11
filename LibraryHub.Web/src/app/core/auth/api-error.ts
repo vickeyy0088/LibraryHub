@@ -14,8 +14,8 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) return 'Cannot reach the server. Is the API running?';
-    if (error.status === 429) return 'Too many attempts. Please wait a moment and try again.';
     const body = error.error as { message?: string; title?: string } | null;
+    if (error.status === 429) return body?.message ?? 'Too many attempts. Please wait a moment and try again.';
     return body?.message ?? body?.title ?? 'Something went wrong. Please try again.';
   }
   return 'Something went wrong. Please try again.';

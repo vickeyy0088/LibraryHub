@@ -126,9 +126,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<ILoanRepository, LoanRepository>();
+        services.AddScoped<IBorrowRequestRepository, BorrowRequestRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<ICacheHelper, CacheHelper>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ILoginAttemptTracker, LoginAttemptTracker>();
 
         return services;
     }

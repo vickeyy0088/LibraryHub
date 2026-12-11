@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { BorrowRequestsState } from '../borrow/borrow-requests';
+import { MemberBorrowState } from '../member/member-borrow-state';
 import { HealthDot } from '../../shared/health';
 import { BackButton } from '../../shared/back-button';
 
@@ -21,7 +23,10 @@ import { BackButton } from '../../shared/back-button';
               [routerLink]="item.path"
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: item.path === base }"
-              >{{ item.label }}</a
+              >{{ item.label }}
+              @if (item.badge && requests.pendingCount() > 0) {
+                <span class="badge warn" aria-label="pending requests">{{ requests.pendingCount() }}</span>
+              }</a
             >
           }
         </nav>
@@ -39,7 +44,15 @@ import { BackButton } from '../../shared/back-button';
         </div>
       </aside>
       <main class="admin-main">
-        <app-back-button [fallback]="base" />
+        <div class="shell-bar">
+          <app-back-button [fallback]="base" />
+          <a class="home-btn inline" routerLink="/">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+            Home
+          </a>
+        </div>
         <router-outlet />
       </main>
     </div>
@@ -47,15 +60,23 @@ import { BackButton } from '../../shared/back-button';
 })
 export class AdminShell {
   protected readonly auth = inject(AuthService);
+  protected readonly requests = inject(BorrowRequestsState);
+  private readonly memberState = inject(MemberBorrowState);
 
   constructor() {
     this.auth.loadCurrentUser().subscribe({ error: () => undefined });
+    const destroyRef = inject(DestroyRef);
+    if (this.base === '/librarian') this.requests.poll(destroyRef);
+    if (this.isMember) {
+      this.memberState.reset();
+      this.memberState.poll(destroyRef);
+    }
   }
 
   protected readonly isMember = inject(ActivatedRoute).snapshot.data['base'] === '/member';
   protected readonly base = inject(ActivatedRoute).snapshot.data['base'] as string;
 
-  protected readonly nav =
+  protected readonly nav: { path: string; label: string; badge?: boolean }[] =
     this.base === '/member'
       ? [
           { path: this.base, label: 'Overview' },
@@ -70,6 +91,9 @@ export class AdminShell {
           { path: `${this.base}/authors`, label: 'Authors' },
           { path: `${this.base}/categories`, label: 'Categories' },
           { path: `${this.base}/members`, label: 'Members' },
+          ...(this.base === '/librarian'
+            ? [{ path: `${this.base}/requests`, label: 'Borrow requests', badge: true }]
+            : []),
           { path: `${this.base}/loans`, label: 'Loans' },
           ...(this.base === '/admin'
             ? [{ path: `${this.base}/users`, label: 'Users & roles' }]

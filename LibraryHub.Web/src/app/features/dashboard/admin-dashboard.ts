@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { Loan, PopularBook } from '../../core/models/library.models';
 import { AdminApi } from '../admin/admin-api';
-
 interface Stat {
   label: string;
   path: string;
@@ -15,7 +14,7 @@ interface Stat {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="page-head">
+    <header class="page-head hero">
       <div>
         <h1>Admin overview</h1>
         <p class="muted">Everything happening in LibraryHub, at a glance.</p>

@@ -64,6 +64,7 @@ export interface MemberUpdateInput {
 export interface Loan {
   id: number;
   bookId: number;
+  bookTitle: string;
   memberId: number;
   loanDate: string;
   dueDate: string;
@@ -97,4 +98,17 @@ export interface MemberActivity {
   membershipNumber: string;
   loanCount: number;
   overdueCount: number;
+}
+
+export interface BorrowRequest {
+  id: number;
+  bookId: number;
+  bookTitle: string;
+  memberId: number;
+  memberName: string;
+  membershipNumber: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  requestedAt: string;
+  processedAt: string | null;
+  rejectionReason: string | null;
 }

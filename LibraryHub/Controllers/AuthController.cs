@@ -1,30 +1,49 @@
 ﻿using LibraryHub.DTOs.Auth;
 using LibraryHub.Interfaces;
+using LibraryHub.Services;
 using LibraryHub.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace LibraryHub.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class AuthController(IAuthService service) : ControllerBase
+public class AuthController(IAuthService service, ILoginAttemptTracker loginAttempts) : ControllerBase
 {
     private readonly IAuthService _service = service;
+    private readonly ILoginAttemptTracker _loginAttempts = loginAttempts;
+
     [HttpPost("register")]
-    [EnableRateLimiting("RateLimit")]
     public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
     {
         return Ok(await _service.RegisterAsync(request));
     }
 
+    // Only failed attempts count: after 5 wrong email/password tries the client waits 15 minutes
     [HttpPost("login")]
-    [EnableRateLimiting("RateLimit")]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
-        return Ok(await _service.LoginAsync(request));
+        var clientKey = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
+
+        if (_loginAttempts.IsBlocked(clientKey, out var retryAfter))
+        {
+            Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+            var minutes = (int)Math.Ceiling(retryAfter.TotalMinutes);
+            return StatusCode(StatusCodes.Status429TooManyRequests,
+                ApiResponse<object?>.Fail(
+                    $"Too many failed login attempts. Please try again in {minutes} minute{(minutes == 1 ? "" : "s")}."));
+        }
+
+        var result = await _service.LoginAsync(request);
+
+        if (result.Success)
+            _loginAttempts.Reset(clientKey);
+        else
+            _loginAttempts.RecordFailure(clientKey);
+
+        return Ok(result);
     }
 
     [HttpPost("refresh")]

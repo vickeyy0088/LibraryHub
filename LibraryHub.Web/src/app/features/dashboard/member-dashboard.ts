@@ -1,16 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { Book, Loan } from '../../core/models/library.models';
+import { Loan } from '../../core/models/library.models';
 import { AdminApi } from '../admin/admin-api';
+import { MemberBorrowState } from '../member/member-borrow-state';
 
 @Component({
   selector: 'app-member-dashboard',
   imports: [RouterLink, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="page-head">
+    <header class="page-head hero">
       <div>
         <h1>Hello, {{ firstName() }}</h1>
         <p class="muted">Here is what you have borrowed and what is due.</p>
@@ -24,6 +25,10 @@ import { AdminApi } from '../admin/admin-api';
         <strong>{{ loaded() ? active().length : '…' }}</strong>
       </a>
       <a class="stat" routerLink="/member/loans">
+        <span class="muted">Awaiting approval</span>
+        <strong>{{ state.pendingCount() }}</strong>
+      </a>
+      <a class="stat" routerLink="/member/loans">
         <span class="muted">Overdue</span>
         <strong [class.late]="overdue().length > 0">{{ loaded() ? overdue().length : '…' }}</strong>
       </a>
@@ -33,16 +38,39 @@ import { AdminApi } from '../admin/admin-api';
       </a>
     </div>
 
+    @if (state.pendingRequests().length > 0) {
+      <section class="panel">
+        <h2>
+          Awaiting librarian approval
+          <span class="badge warn">{{ state.pendingCount() }}</span>
+        </h2>
+        <ul class="plain">
+          @for (r of state.pendingRequests(); track r.id) {
+            <li>
+              {{ r.bookTitle }}
+              <small class="muted">Requested {{ r.requestedAt | date: 'medium' }}</small>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     <section class="panel">
       <h2>Due soon</h2>
       @if (active().length === 0) {
-        <p class="muted">You have no books out. Browse the catalogue to find your next read.</p>
+        <p class="muted">
+          @if (state.pendingCount() > 0) {
+            You have {{ state.pendingCount() }} {{ state.pendingCount() === 1 ? 'request' : 'requests' }} awaiting approval. Your books will appear here once a librarian approves.
+          } @else {
+            You have no books out. Browse the catalogue to find your next read.
+          }
+        </p>
       } @else {
         <ul class="plain">
           @for (l of active(); track l.id) {
             <li>
-              {{ bookTitle(l.bookId) }}
-              <span class="badge" [class.warn]="isLate(l)">
+              {{ l.bookTitle }}
+              <span class="badge" [class.danger]="isLate(l)" [class.info]="!isLate(l)">
                 {{ isLate(l) ? 'Overdue since' : 'Due' }} {{ l.dueDate | date: 'mediumDate' }}
               </span>
             </li>
@@ -64,9 +92,9 @@ import { AdminApi } from '../admin/admin-api';
 export class MemberDashboard {
   private readonly api = inject(AdminApi);
   private readonly auth = inject(AuthService);
+  protected readonly state = inject(MemberBorrowState);
 
   private readonly loans = signal<Loan[]>([]);
-  private readonly books = signal<Book[]>([]);
   protected readonly loaded = signal(false);
 
   protected readonly firstName = computed(() => this.auth.user()?.fullName?.split(' ')[0] ?? 'there');
@@ -79,18 +107,17 @@ export class MemberDashboard {
   protected readonly returned = computed(() => this.loans().filter((l) => l.returnDate).length);
 
   constructor() {
-    this.api.list<Loan>('loans', 1, 100).subscribe({
-      next: (r) => {
-        this.loans.set(r.data);
-        this.loaded.set(true);
-      },
-      error: () => this.loaded.set(true),
+    // Reload loans on first view and again whenever a librarian decides on one of this member's requests
+    effect(() => {
+      this.state.decisions();
+      this.api.list<Loan>('loans', 1, 100).subscribe({
+        next: (r) => {
+          this.loans.set(r.data);
+          this.loaded.set(true);
+        },
+        error: () => this.loaded.set(true),
+      });
     });
-    this.api.list<Book>('books', 1, 100).subscribe({ next: (r) => this.books.set(r.data), error: () => undefined });
-  }
-
-  protected bookTitle(id: number): string {
-    return this.books().find((b) => b.id === id)?.title ?? `Book #${id}`;
   }
 
   protected isLate(l: Loan): boolean {

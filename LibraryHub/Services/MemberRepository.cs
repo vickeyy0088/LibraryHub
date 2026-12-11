@@ -57,6 +57,8 @@ public class MemberRepository(
 
     public async Task<ApiResponse<MemberResponseDto?>> GetByUserIdAsync(string applicationUserId)
     {
+        await MemberProvisioning.EnsureMemberForMemberRoleAsync(_context, applicationUserId, _logger);
+
         var member = await _context.Members
             .AsNoTracking()
             .Where(m => m.ApplicationUserId == applicationUserId)

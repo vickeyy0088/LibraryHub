@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Book, Loan } from '../../core/models/library.models';
+import { BorrowRequest, Loan } from '../../core/models/library.models';
 import { AdminApi, Pager } from '../admin/admin-api';
 import { PagerBar } from '../admin/pager-bar';
 
@@ -15,6 +15,24 @@ import { PagerBar } from '../admin/pager-bar';
         <p class="muted">Books you have borrowed and when they are due back.</p>
       </div>
     </header>
+
+    @if (requests().length > 0) {
+      <section class="panel">
+        <h2>My requests</h2>
+        <ul class="plain">
+          @for (r of requests(); track r.id) {
+            <li>
+              {{ r.bookTitle }}
+              <span class="badge" [class.warn]="r.status === 'Pending'" [class.ok]="r.status === 'Approved'" [class.danger]="r.status === 'Rejected'">{{ r.status }}</span>
+              @if (r.rejectionReason) {
+                <small class="muted">Reason: {{ r.rejectionReason }}</small>
+              }
+              <small class="muted">{{ r.requestedAt | date: 'medium' }}</small>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     <section class="panel">
       @if (pager.error(); as e) {
@@ -34,12 +52,12 @@ import { PagerBar } from '../admin/pager-bar';
           <tbody>
             @for (l of pager.items(); track l.id) {
               <tr>
-                <td>{{ bookTitle(l.bookId) }}</td>
+                <td>{{ l.bookTitle }}</td>
                 <td class="muted">{{ l.loanDate | date: 'mediumDate' }}</td>
                 <td class="muted">{{ l.dueDate | date: 'mediumDate' }}</td>
                 <td class="muted">{{ l.returnDate ? (l.returnDate | date: 'mediumDate') : '—' }}</td>
                 <td>
-                  <span class="badge" [class.warn]="isLate(l)">{{ isLate(l) ? 'Overdue' : l.status }}</span>
+                  <span class="badge" [class.danger]="isLate(l)" [class.ok]="l.status === 'Returned'" [class.info]="!isLate(l) && l.status !== 'Returned'">{{ isLate(l) ? 'Overdue' : l.status }}</span>
                 </td>
               </tr>
             } @empty {
@@ -59,15 +77,13 @@ import { PagerBar } from '../admin/pager-bar';
 export class MemberLoans {
   private readonly api = inject(AdminApi);
   protected readonly pager = new Pager<Loan>(this.api, 'loans');
-  private readonly books = signal<Book[]>([]);
+  protected readonly requests = signal<BorrowRequest[]>([]);
 
   constructor() {
     this.pager.load();
-    this.api.list<Book>('books', 1, 100).subscribe({ next: (r) => this.books.set(r.data), error: () => undefined });
-  }
-
-  protected bookTitle(id: number): string {
-    return this.books().find((b) => b.id === id)?.title ?? `Book #${id}`;
+    this.api
+      .list<BorrowRequest>('borrowrequests', 1, 10)
+      .subscribe({ next: (r) => this.requests.set(r.data), error: () => undefined });
   }
 
   protected isLate(l: Loan): boolean {

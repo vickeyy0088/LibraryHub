@@ -244,6 +244,9 @@ public class AuthService_RegisterAsyncTests
         result.Data!.Email.Should().Be(request.Email);
         result.Data.FullName.Should().Be(request.FullName);
         result.Data.Role.Should().Be("Member");
+
+        // Registering as a Member also creates the member profile needed to borrow books
+        _dbContext.Members.Should().ContainSingle(m => m.ApplicationUserId == result.Data.UserId);
     }
 
     #region Private Identity Mock Helpers

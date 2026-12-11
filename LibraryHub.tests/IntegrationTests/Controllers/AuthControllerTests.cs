@@ -153,10 +153,29 @@ public class AuthControllerTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
+    public async Task Register_ShouldNeverBeRateLimited()
+    {
+        using var isolatedFactory = new CustomWebApplicationFactory();
+        var client = isolatedFactory.CreateClient();
+
+        for (int i = 0; i < 8; i++)
+        {
+            var response = await client.PostAsJsonAsync("/api/auth/register", new RegisterRequestDto
+            {
+                FullName = $"User {i}",
+                Email = $"user{i}@libraryhub.com",
+                Password = "Password@123"
+            }, cancellationToken: TestContext.Current.CancellationToken);
+
+            response.StatusCode.Should().NotBe(HttpStatusCode.TooManyRequests);
+        }
+    }
+
+    [Fact]
     public async Task Login_ShouldReturn429TooManyRequests_WhenRateLimitExceeded()
     {
-        // Arrange: RateLimit policy allows 5 requests per 10 seconds
-        // Note: Use a dedicated factory instance so the rate limiter counter starts at 0
+        // Arrange: 5 failed logins per client are allowed, the 6th is blocked
+        // Note: Use a dedicated factory instance so the failed-attempt counter starts at 0
         using var isolatedFactory = new CustomWebApplicationFactory();
         var client = isolatedFactory.CreateClient();
 

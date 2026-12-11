@@ -87,7 +87,7 @@ export class AuthService {
         .pipe(catchError(() => of(null)))
         .subscribe();
     }
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/']);
   }
 
   clearSession(): void {

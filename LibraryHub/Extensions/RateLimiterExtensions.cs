@@ -1,4 +1,4 @@
-﻿using System.Threading.RateLimiting;
+
 
 namespace LibraryHub.Extensions
 {
@@ -8,18 +8,8 @@ namespace LibraryHub.Extensions
         {
             return services.AddRateLimiter(options =>
             {
+                // Login throttling lives in LoginAttemptTracker (failed attempts only); no per-request policy here.
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-                // for register and login endpoints
-                options.AddPolicy("RateLimit", httpContext =>
-                        RateLimitPartition.GetFixedWindowLimiter(
-                            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
-                            factory: _ => new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 5,
-                                Window = TimeSpan.FromMinutes(15),
-                                QueueLimit = 0
-                            }));
             });
         }
     }

@@ -21,6 +21,7 @@ public class LoanRepository(
     {
         Id = loan.Id,
         BookId = loan.BookId,
+        BookTitle = loan.Book?.Title ?? string.Empty,
         MemberId = loan.MemberId,
         LoanDate = loan.LoanDate,
         DueDate = loan.DueDate,
@@ -60,6 +61,7 @@ public class LoanRepository(
             {
                 Id = l.Id,
                 BookId = l.BookId,
+                BookTitle = l.Book.Title,
                 MemberId = l.MemberId,
                 LoanDate = l.LoanDate,
                 DueDate = l.DueDate,
@@ -132,6 +134,7 @@ public class LoanRepository(
         };
 
         book.AvailableCopies--;
+        loan.Book = book;
         _context.Loans.Add(loan);
 
         await _context.SaveChangesAsync();
@@ -198,6 +201,7 @@ public class LoanRepository(
             {
                 Id = l.Id,
                 BookId = l.BookId,
+                BookTitle = l.Book.Title,
                 MemberId = l.MemberId,
                 LoanDate = l.LoanDate,
                 DueDate = l.DueDate,

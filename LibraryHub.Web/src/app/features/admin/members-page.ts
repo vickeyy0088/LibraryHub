@@ -94,7 +94,7 @@ import { PagerBar } from './pager-bar';
                 <td class="muted">{{ m.email || '—' }}</td>
                 <td class="muted">{{ m.membershipDate | date: 'mediumDate' }}</td>
                 <td>
-                  <span class="badge" [class.warn]="!m.isActive">{{ m.isActive ? 'Active' : 'Inactive' }}</span>
+                  <span class="badge" [class.ok]="m.isActive" [class.danger]="!m.isActive">{{ m.isActive ? 'Active' : 'Inactive' }}</span>
                 </td>
                 <td class="actions-col">
                   <button type="button" class="link" (click)="startEdit(m)">Edit</button>

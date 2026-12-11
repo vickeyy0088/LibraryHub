@@ -84,6 +84,8 @@ public class AuthService(
 
         _logger.LogInformation("Role {Role} assigned to {UserId}", role, user.Id);
 
+        await EnsureMemberAsync(user.Id);
+
         var response = new RegisterResponseDto
         {
             UserId = user.Id,
@@ -96,6 +98,9 @@ public class AuthService(
 
         return ApiResponse<RegisterResponseDto>.Ok(ApiMessage.Auth.RegisterSuccess, response);
     }
+
+    private Task EnsureMemberAsync(string? userId) =>
+        MemberProvisioning.EnsureMemberAsync(_context, userId, _logger);
 
     public async Task<ApiResponse<object?>> LoginAsync(LoginRequestDto request)
     {
@@ -111,6 +116,9 @@ public class AuthService(
 
         var roles = await _userManager.GetRolesAsync(user);
         _logger.LogDebug("Retrieved {RoleCount} roles for {UserId}", roles.Count, user.Id);
+
+        if (roles.Contains("Member"))
+            await EnsureMemberAsync(user.Id);
 
         var tokens = await _jwtService.GenerateTokensAsync(user, roles);
 

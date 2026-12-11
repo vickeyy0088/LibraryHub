@@ -90,12 +90,12 @@ import { PagerBar } from './pager-bar';
             @for (l of rows(); track l.id) {
               <tr>
                 <td>{{ l.id }}</td>
-                <td>{{ bookTitle(l.bookId) }}</td>
+                <td>{{ l.bookTitle || bookTitle(l.bookId) }}</td>
                 <td>{{ memberLabel(l.memberId) }}</td>
                 <td class="muted">{{ l.loanDate | date: 'mediumDate' }}</td>
                 <td class="muted">{{ l.dueDate | date: 'mediumDate' }}</td>
                 <td class="muted">{{ l.returnDate ? (l.returnDate | date: 'mediumDate') : '—' }}</td>
-                <td><span class="badge" [class.warn]="l.status !== 'Returned'">{{ l.status }}</span></td>
+                <td><span class="badge" [class.ok]="l.status === 'Returned'" [class.info]="l.status !== 'Returned'">{{ l.status }}</span></td>
                 <td class="actions-col">
                   @if (!l.returnDate) {
                     <button type="button" class="link" (click)="markReturned(l)">Mark returned</button>

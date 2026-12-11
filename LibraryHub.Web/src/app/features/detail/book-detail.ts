@@ -2,11 +2,13 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { finalize, switchMap, tap } from 'rxjs';
+import { ToastService } from '../../shared/toast';
 import { errorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { Book, Loan, Member } from '../../core/models/library.models';
 import { AdminApi } from '../admin/admin-api';
+import { MemberBorrowState } from '../member/member-borrow-state';
 import { consoleBase } from './base-link';
 
 @Component({
@@ -56,6 +58,21 @@ import { consoleBase } from './base-link';
         </dl>
       </section>
 
+      @if (isMember) {
+        <section class="panel">
+          <h2>Borrow</h2>
+          <p class="muted">A librarian approves each request, then the loan starts.</p>
+          <button
+            type="button"
+            class="primary"
+            [disabled]="!canRequest(b)"
+            (click)="borrow(b)"
+          >
+            {{ label(b) }}
+          </button>
+        </section>
+      }
+
       @if (isStaff) {
         <section class="panel">
           <h2>Loan history</h2>
@@ -102,6 +119,10 @@ export class BookDetail {
 
   protected readonly base = consoleBase(this.route);
   protected readonly isStaff = inject(AuthService).hasAnyRole('Admin', 'Librarian');
+  protected readonly isMember = inject(AuthService).hasAnyRole('Member');
+  private readonly toast = inject(ToastService);
+  protected readonly borrowing = signal(false);
+  protected readonly borrowState = inject(MemberBorrowState);
   protected readonly book = signal<Book | null>(null);
   protected readonly loans = signal<Loan[]>([]);
   protected readonly members = signal<Member[]>([]);
@@ -128,6 +149,32 @@ export class BookDetail {
           this.loading.set(false);
           this.error.set(errorMessage(e));
         },
+      });
+  }
+
+  protected canRequest(b: Book): boolean {
+    return b.availableCopies > 0 && !this.borrowing() && this.borrowState.statusOf(b.id) === null;
+  }
+
+  protected label(b: Book): string {
+    if (this.borrowing()) return 'Sending…';
+    const status = this.borrowState.statusOf(b.id);
+    if (status === 'pending') return 'Requested · awaiting approval';
+    if (status === 'loaned') return 'On loan to you';
+    return b.availableCopies === 0 ? 'Unavailable' : 'Request to borrow';
+  }
+
+  protected borrow(book: Book): void {
+    this.borrowing.set(true);
+    this.api
+      .post(`borrowrequests/${book.id}`, {})
+      .pipe(finalize(() => this.borrowing.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.success(`Request sent for "${book.title}". A librarian will review it.`);
+          this.borrowState.refresh();
+        },
+        error: (e: unknown) => this.toast.error(errorMessage(e)),
       });
   }
 

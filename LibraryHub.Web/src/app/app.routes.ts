@@ -128,6 +128,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/dashboard/librarian-dashboard').then((m) => m.LibrarianDashboard),
       },
+      {
+        path: 'requests',
+        title: 'Borrow requests · LibraryHub',
+        loadComponent: () =>
+          import('./features/borrow/borrow-requests').then((m) => m.BorrowRequestsPage),
+      },
       ...sharedStaffPages,
     ],
   },

@@ -66,12 +66,6 @@ try
         services,
         builder.Configuration);
 
-    //// Dummy data for local development only
-    //if (builder.Environment.IsDevelopment())
-    //{
-    //    await SampleDataSeeder.SeedAsync(services, builder.Configuration);
-    //}
-
     logger.LogInformation(
         "Database initialization completed successfully.");
 

@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { IdleLogoutService } from './core/auth/idle-logout.service';
 import { RouterOutlet } from '@angular/router';
 import { ConfirmDialog } from './shared/confirm';
 import { Toasts } from './shared/toast';
@@ -11,4 +12,5 @@ import { Toasts } from './shared/toast';
 })
 export class App {
   protected readonly title = signal('LibraryHub.Web');
+  private readonly idle = inject(IdleLogoutService);
 }

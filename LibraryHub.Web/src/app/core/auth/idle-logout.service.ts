@@ -17,15 +17,21 @@ export class IdleLogoutService {
   private readonly onActivity = () => this.touch();
 
   constructor() {
+    let restoredSession = true;
     effect(() => {
-      if (this.auth.isAuthenticated()) this.start();
-      else this.stop();
+      if (this.auth.isAuthenticated()) {
+        this.start(restoredSession);
+      } else {
+        this.stop();
+        this.clearActivity();
+      }
+      restoredSession = false;
     });
   }
 
-  private start(): void {
+  private start(checkStale: boolean): void {
     if (this.timer) return;
-    if (this.idleFor() >= IDLE_LIMIT_MS) {
+    if (checkStale && this.idleFor() >= IDLE_LIMIT_MS) {
       this.expire();
       return;
     }
@@ -49,6 +55,14 @@ export class IdleLogoutService {
     this.lastWrite = now;
     try {
       localStorage.setItem(ACTIVITY_KEY, String(now));
+    } catch {
+      // storage unavailable
+    }
+  }
+
+  private clearActivity(): void {
+    try {
+      localStorage.removeItem(ACTIVITY_KEY);
     } catch {
       // storage unavailable
     }

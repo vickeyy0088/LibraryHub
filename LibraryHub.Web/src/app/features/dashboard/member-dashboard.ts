@@ -22,7 +22,7 @@ import { MemberBorrowState } from '../member/member-borrow-state';
     <div class="stat-grid">
       <a class="stat" routerLink="/member/loans">
         <span class="muted">Borrowed now</span>
-        <strong>{{ loaded() ? active().length : '…' }}</strong>
+        <strong [class.skeleton-num]="!loaded()">{{ loaded() ? active().length : '' }}</strong>
       </a>
       <a class="stat" routerLink="/member/loans">
         <span class="muted">Awaiting approval</span>
@@ -30,11 +30,11 @@ import { MemberBorrowState } from '../member/member-borrow-state';
       </a>
       <a class="stat" routerLink="/member/loans">
         <span class="muted">Overdue</span>
-        <strong [class.late]="overdue().length > 0">{{ loaded() ? overdue().length : '…' }}</strong>
+        <strong [class.late]="overdue().length > 0" [class.skeleton-num]="!loaded()">{{ loaded() ? overdue().length : '' }}</strong>
       </a>
       <a class="stat" routerLink="/member/loans">
         <span class="muted">Returned</span>
-        <strong>{{ loaded() ? returned() : '…' }}</strong>
+        <strong [class.skeleton-num]="!loaded()">{{ loaded() ? returned() : '' }}</strong>
       </a>
     </div>
 
@@ -70,7 +70,7 @@ import { MemberBorrowState } from '../member/member-borrow-state';
           @for (l of active(); track l.id) {
             <li>
               {{ l.bookTitle }}
-              <span class="badge" [class.danger]="isLate(l)" [class.info]="!isLate(l)">
+              <span class="badge" [class.danger]="isLate(l)" [class.warn]="!isLate(l) && isSoon(l)" [class.info]="!isLate(l) && !isSoon(l)">
                 {{ isLate(l) ? 'Overdue since' : 'Due' }} {{ l.dueDate | date: 'mediumDate' }}
               </span>
             </li>
@@ -83,8 +83,8 @@ import { MemberBorrowState } from '../member/member-borrow-state';
       <h2>Quick links</h2>
       <div class="form-actions">
         <a class="primary" routerLink="/member/books">Browse books</a>
-        <a class="primary" routerLink="/member/loans">My loans</a>
-        <a class="primary" routerLink="/member/account">My account</a>
+        <a class="ghost" routerLink="/member/loans">My loans</a>
+        <a class="ghost" routerLink="/member/account">My account</a>
       </div>
     </section>
   `,
@@ -118,6 +118,11 @@ export class MemberDashboard {
         error: () => this.loaded.set(true),
       });
     });
+  }
+
+  protected isSoon(l: Loan): boolean {
+    const left = new Date(l.dueDate).getTime() - Date.now();
+    return left >= 0 && left <= 3 * 24 * 60 * 60 * 1000;
   }
 
   protected isLate(l: Loan): boolean {

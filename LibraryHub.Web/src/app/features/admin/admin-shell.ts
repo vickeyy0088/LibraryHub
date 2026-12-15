@@ -1,29 +1,65 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { BorrowRequestsState } from '../borrow/borrow-requests';
 import { MemberBorrowState } from '../member/member-borrow-state';
 import { HealthDot } from '../../shared/health';
 import { BackButton } from '../../shared/back-button';
+import { ThemeToggle } from '../../shared/theme';
+
+const NAV_ICONS: Record<string, string> = {
+  Overview: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  Books: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6',
+  'Browse books': 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6',
+  Authors: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  Categories: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  Members: 'M16 11a3 3 0 1 0 0-6M8 11a3 3 0 1 0 0-6M2 20a6 6 0 0 1 12 0M14 14a6 6 0 0 1 8 6',
+  'Borrow requests': 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',
+  Loans: 'M7 7h10l-3-3M17 17H7l3 3M7 7v4M17 17v-4',
+  'My loans': 'M7 7h10l-3-3M17 17H7l3 3M7 7v4M17 17v-4',
+  'Users & roles': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  Reports: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
+  'My profile': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  'My account': 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
+};
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, BackButton, HealthDot],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, BackButton, HealthDot, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="admin">
-      <aside class="admin-side">
-        <a class="brand" routerLink="/" aria-label="LibraryHub home">
-          <span class="brand-mark" aria-hidden="true">L</span>
-          <span>Library<span class="brand-hub">Hub</span></span>
-        </a>
-        <nav aria-label="Admin">
+      <aside class="admin-side" [class.open]="menuOpen()">
+        <div class="side-top">
+          <a class="brand" routerLink="/" aria-label="LibraryHub home">
+            <span class="brand-mark" aria-hidden="true">L</span>
+            <span>Library<span class="brand-hub">Hub</span></span>
+          </a>
+          <button
+            type="button"
+            class="menu-btn"
+            [attr.aria-expanded]="menuOpen()"
+            aria-controls="admin-nav"
+            (click)="menuOpen.set(!menuOpen())"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            Menu
+          </button>
+        </div>
+        <nav id="admin-nav" aria-label="Admin" (click)="menuOpen.set(false)">
           @for (item of nav; track item.path) {
             <a
               [routerLink]="item.path"
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: item.path === base }"
-              >{{ item.label }}
+              ><span class="nav-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path [attr.d]="icon(item.label)" />
+                </svg>
+                {{ item.label }}
+              </span>
               @if (item.badge && requests.pendingCount() > 0) {
                 <span class="badge warn" aria-label="pending requests">{{ requests.pendingCount() }}</span>
               }</a
@@ -40,7 +76,10 @@ import { BackButton } from '../../shared/back-button';
             <strong>{{ user.fullName }}</strong>
             <small>{{ user.email }}</small>
           }
-          <button type="button" class="ghost sm" (click)="auth.logout()">Sign out</button>
+          <div class="form-actions">
+            <button type="button" class="ghost sm" (click)="auth.logout()">Sign out</button>
+            <app-theme-toggle />
+          </div>
         </div>
       </aside>
       <main class="admin-main">
@@ -59,6 +98,12 @@ import { BackButton } from '../../shared/back-button';
   `,
 })
 export class AdminShell {
+  protected readonly menuOpen = signal(false);
+
+  protected icon(label: string): string {
+    return NAV_ICONS[label] ?? NAV_ICONS['Overview'];
+  }
+
   protected readonly auth = inject(AuthService);
   protected readonly requests = inject(BorrowRequestsState);
   private readonly memberState = inject(MemberBorrowState);

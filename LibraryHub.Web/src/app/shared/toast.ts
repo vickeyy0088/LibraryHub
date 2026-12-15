@@ -72,7 +72,8 @@ export class ToastService {
       border: 1px solid var(--border);
       border-left-width: 4px;
       border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
       animation: slide-in 0.18s ease-out;
     }
 

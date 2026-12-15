@@ -29,8 +29,11 @@ import { PagerBar } from './pager-bar';
       <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
         <h2 class="span-2">{{ editingId() ? 'Edit category' : 'New category' }}</h2>
         <div class="span-2">
-          <label for="name">Name</label>
+          <label for="name">Name <span class="req" aria-hidden="true">*</span></label>
           <input id="name" formControlName="name" maxlength="100" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">Name is required.</small>
+          }
         </div>
         <div class="span-2">
           <label for="description">Description</label>
@@ -61,9 +64,9 @@ import { PagerBar } from './pager-bar';
         <table>
           <thead>
             <tr>
-              <th>Name</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('name')" (click)="pager.sortBy('name')" (keydown.enter)="pager.sortBy('name')">Name</th>
               <th>Description</th>
-              <th>Created</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('createdAt')" (click)="pager.sortBy('createdAt')" (keydown.enter)="pager.sortBy('createdAt')">Created</th>
               <th class="actions-col">Actions</th>
             </tr>
           </thead>
@@ -82,7 +85,7 @@ import { PagerBar } from './pager-bar';
               </tr>
             } @empty {
               <tr>
-                <td colspan="4" class="muted">{{ pager.loading() ? 'Loading…' : 'No categories found.' }}</td>
+                <td colspan="4" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No categories found.</span> }</td>
               </tr>
             }
           </tbody>

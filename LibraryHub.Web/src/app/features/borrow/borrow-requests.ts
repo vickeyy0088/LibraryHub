@@ -138,7 +138,7 @@ type Action = { id: number; mode: 'approve' | 'reject' };
               }
             } @empty {
               <tr>
-                <td colspan="5" class="empty">{{ pager.loading() ? 'Loading…' : 'No borrow requests waiting. You are all caught up.' }}</td>
+                <td colspan="5" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No borrow requests waiting. You are all caught up.</span> }</td>
               </tr>
             }
           </tbody>

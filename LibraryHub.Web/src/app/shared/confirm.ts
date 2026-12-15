@@ -75,7 +75,15 @@ export class ConfirmService {
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(5, 8, 18, 0.7);
+      background: rgba(5, 8, 18, 0.55);
+      backdrop-filter: blur(4px);
+      animation: fade 0.15s ease-out;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
     }
 
     .dialog {
@@ -85,7 +93,7 @@ export class ConfirmService {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
 
     h2 {

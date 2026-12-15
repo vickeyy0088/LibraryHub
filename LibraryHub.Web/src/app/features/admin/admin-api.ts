@@ -59,6 +59,8 @@ export class Pager<T> {
   readonly search = signal('');
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly sortKey = signal<string | null>(null);
+  readonly sortDir = signal<'asc' | 'desc'>('asc');
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
 
   constructor(
@@ -75,11 +77,28 @@ export class Pager<T> {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (result) => {
+          this.sortKey.set(null);
           this.items.set(result.data);
           this.total.set(result.totalCount);
         },
         error: (err: unknown) => this.error.set(errorMessage(err)),
       });
+  }
+
+  /** Sorts the rows of the page currently shown; the API has no sort option. */
+  sortBy(key: string): void {
+    const dir = this.sortKey() === key && this.sortDir() === 'asc' ? 'desc' : 'asc';
+    this.sortKey.set(key);
+    this.sortDir.set(dir);
+    const factor = dir === 'asc' ? 1 : -1;
+    this.items.update((list) =>
+      [...list].sort((a, b) => factor * compareValues(valueOf(a, key), valueOf(b, key))),
+    );
+  }
+
+  ariaSort(key: string): 'ascending' | 'descending' | 'none' {
+    if (this.sortKey() !== key) return 'none';
+    return this.sortDir() === 'asc' ? 'ascending' : 'descending';
   }
 
   find(term: string): void {
@@ -94,4 +113,16 @@ export class Pager<T> {
     this.page.set(next);
     this.load();
   }
+}
+
+function valueOf(item: unknown, key: string): unknown {
+  return (item as Record<string, unknown>)[key];
+}
+
+function compareValues(a: unknown, b: unknown): number {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 }

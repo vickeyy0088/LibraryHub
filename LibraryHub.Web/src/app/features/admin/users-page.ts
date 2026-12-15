@@ -39,8 +39,8 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('fullName')" (click)="pager.sortBy('fullName')" (keydown.enter)="pager.sortBy('fullName')">Name</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('email')" (click)="pager.sortBy('email')" (keydown.enter)="pager.sortBy('email')">Email</th>
               <th>Roles</th>
               <th class="actions-col">Toggle role</th>
             </tr>
@@ -74,7 +74,7 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
               </tr>
             } @empty {
               <tr>
-                <td colspan="4" class="muted">{{ pager.loading() ? 'Loading…' : 'No users found.' }}</td>
+                <td colspan="4" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No users found.</span> }</td>
               </tr>
             }
           </tbody>

@@ -29,12 +29,18 @@ import { PagerBar } from './pager-bar';
       <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
         <h2 class="span-2">{{ editingId() ? 'Edit author' : 'New author' }}</h2>
         <div>
-          <label for="firstName">First name</label>
+          <label for="firstName">First name <span class="req" aria-hidden="true">*</span></label>
           <input id="firstName" formControlName="firstName" maxlength="100" />
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <small class="field-error">First name is required.</small>
+          }
         </div>
         <div>
-          <label for="lastName">Last name</label>
+          <label for="lastName">Last name <span class="req" aria-hidden="true">*</span></label>
           <input id="lastName" formControlName="lastName" maxlength="100" />
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+            <small class="field-error">Last name is required.</small>
+          }
         </div>
         <div class="span-2">
           <label for="biography">Biography</label>
@@ -65,7 +71,7 @@ import { PagerBar } from './pager-bar';
         <table>
           <thead>
             <tr>
-              <th>Name</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('firstName')" (click)="pager.sortBy('firstName')" (keydown.enter)="pager.sortBy('firstName')">Name</th>
               <th>Biography</th>
               <th class="actions-col">Actions</th>
             </tr>
@@ -86,7 +92,7 @@ import { PagerBar } from './pager-bar';
               </tr>
             } @empty {
               <tr>
-                <td colspan="3" class="muted">{{ pager.loading() ? 'Loading…' : 'No authors found.' }}</td>
+                <td colspan="3" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No authors found.</span> }</td>
               </tr>
             }
           </tbody>

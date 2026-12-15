@@ -93,7 +93,7 @@ export class AuthService {
   clearSession(): void {
     this.session.set(null);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
     } catch {
       // storage unavailable
     }
@@ -102,7 +102,7 @@ export class AuthService {
   private setSession(session: Session): void {
     this.session.set(session);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
     } catch {
       // storage unavailable
     }
@@ -111,7 +111,8 @@ export class AuthService {
 
 function readSession(): Session | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY); // sessions from older builds survived tab close
+    const raw = sessionStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as Session) : null;
   } catch {
     return null;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Loan, PopularBook } from '../../core/models/library.models';
 import { AdminApi } from '../admin/admin-api';
@@ -27,7 +27,7 @@ interface Stat {
       @for (s of stats(); track s.label) {
         <a class="stat" [routerLink]="'/librarian/' + s.path">
           <span class="muted">{{ s.label }}</span>
-          <strong>{{ s.value ?? '…' }}</strong>
+          <strong [class.skeleton-num]="s.value === null">{{ s.value ?? '' }}</strong>
         </a>
       }
     </div>
@@ -54,9 +54,13 @@ interface Stat {
         @if (popular().length === 0) {
           <p class="muted">No borrowing data yet.</p>
         } @else {
-          <ul class="plain">
+          <ul class="bar-chart">
             @for (b of popular(); track b.bookId) {
-              <li>{{ b.title }} <span class="badge">{{ b.borrowCount }}×</span></li>
+              <li>
+                <span class="bar-label" [title]="b.title">{{ b.title }}</span>
+                <span class="bar-track" aria-hidden="true"><span class="bar-fill" [style.width.%]="barWidth(b.borrowCount)"></span></span>
+                <span class="bar-value">{{ b.borrowCount }}×</span>
+              </li>
             }
           </ul>
         }
@@ -67,9 +71,9 @@ interface Stat {
       <h2>Quick actions</h2>
       <div class="form-actions">
         <a class="primary" routerLink="/librarian/books">Add a book</a>
-        <a class="primary" routerLink="/librarian/authors">Add an author</a>
-        <a class="primary" routerLink="/librarian/categories">Add a category</a>
-        <a class="primary" routerLink="/librarian/members">Add a member</a>
+        <a class="ghost" routerLink="/librarian/authors">Add an author</a>
+        <a class="ghost" routerLink="/librarian/categories">Add a category</a>
+        <a class="ghost" routerLink="/librarian/members">Add a member</a>
       </div>
     </section>
   `,
@@ -86,6 +90,11 @@ export class LibrarianDashboard {
   ]);
   protected readonly overdue = signal<Loan[]>([]);
   protected readonly popular = signal<PopularBook[]>([]);
+  private readonly maxBorrow = computed(() => Math.max(1, ...this.popular().map((b) => b.borrowCount)));
+
+  protected barWidth(count: number): number {
+    return Math.max(4, Math.round((count / this.maxBorrow()) * 100));
+  }
 
   constructor() {
     this.stats().forEach((stat, index) =>

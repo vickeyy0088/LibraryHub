@@ -76,10 +76,10 @@ import { PagerBar } from './pager-bar';
         <table>
           <thead>
             <tr>
-              <th>#</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Joined</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('id')" (click)="pager.sortBy('id')" (keydown.enter)="pager.sortBy('id')">#</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('fullName')" (click)="pager.sortBy('fullName')" (keydown.enter)="pager.sortBy('fullName')">Name</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('email')" (click)="pager.sortBy('email')" (keydown.enter)="pager.sortBy('email')">Email</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('membershipDate')" (click)="pager.sortBy('membershipDate')" (keydown.enter)="pager.sortBy('membershipDate')">Joined</th>
               <th>Status</th>
               <th class="actions-col">Actions</th>
             </tr>
@@ -105,7 +105,7 @@ import { PagerBar } from './pager-bar';
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="muted">{{ pager.loading() ? 'Loading…' : 'No members found.' }}</td>
+                <td colspan="6" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No members found.</span> }</td>
               </tr>
             }
           </tbody>

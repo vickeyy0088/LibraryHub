@@ -43,7 +43,7 @@ import { AdminApi } from '../admin/admin-api';
           </dd>
         </dl>
       } @else if (!loadError()) {
-        <p class="muted">Loading…</p>
+        <div class="skeleton-row" role="status" aria-label="Loading"></div>
       }
     </section>
 

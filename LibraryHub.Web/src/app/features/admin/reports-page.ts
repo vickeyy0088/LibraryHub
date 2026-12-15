@@ -34,7 +34,7 @@ import { PagerBar } from './pager-bar';
                 <td><strong>{{ b.borrowCount }}</strong></td>
               </tr>
             } @empty {
-              <tr><td colspan="4" class="muted">{{ popular.loading() ? 'Loading…' : 'No data yet.' }}</td></tr>
+              <tr><td colspan="4" class="state-cell">@if (popular.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No data yet.</span> }</td></tr>
             }
           </tbody>
         </table>
@@ -60,7 +60,7 @@ import { PagerBar } from './pager-bar';
                 <td><span class="badge" [class.warn]="m.overdueCount > 0">{{ m.overdueCount }}</span></td>
               </tr>
             } @empty {
-              <tr><td colspan="3" class="muted">{{ activity.loading() ? 'Loading…' : 'No data yet.' }}</td></tr>
+              <tr><td colspan="3" class="state-cell">@if (activity.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No data yet.</span> }</td></tr>
             }
           </tbody>
         </table>

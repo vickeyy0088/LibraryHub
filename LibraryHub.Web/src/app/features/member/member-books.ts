@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { errorMessage } from '../../core/auth/api-error';
@@ -20,24 +20,39 @@ import { MemberBorrowState } from './member-borrow-state';
       </div>
     </header>
 
-    <input
-      class="search"
-      type="search"
-      placeholder="Search by title or ISBN, press Enter…"
-      aria-label="Search books"
-      (keyup.enter)="pager.find(q.value)"
-      #q
-    />
+    <div class="filter-bar">
+      <input
+        class="search"
+        type="search"
+        placeholder="Search by title or ISBN, press Enter…"
+        aria-label="Search books"
+        (keyup.enter)="pager.find(q.value)"
+        #q
+      />
+      <select aria-label="Filter by category" (change)="category.set($any($event.target).value)">
+        <option value="">All categories</option>
+        @for (c of categories(); track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+      <label class="inline-check">
+        <input type="checkbox" (change)="onlyAvailable.set($any($event.target).checked)" />
+        Available only
+      </label>
+    </div>
 
     @if (pager.error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
     }
 
     <div class="book-grid">
-      @for (b of pager.items(); track b.id) {
+      @for (b of visible(); track b.id) {
         <article class="book-card">
-          <div class="cover" aria-hidden="true">
-            <span class="tile">
+          <div class="cover">
+            @if (b.availableCopies > 0 && b.availableCopies <= 3) {
+              <span class="low-stock">Only {{ b.availableCopies }} left</span>
+            }
+            <span class="tile" aria-hidden="true">
               {{ b.title.charAt(0).toUpperCase() }}
               <i class="spark s1">✦</i>
               <i class="spark s2">✦</i>
@@ -74,7 +89,7 @@ import { MemberBorrowState } from './member-borrow-state';
           </div>
         </article>
       } @empty {
-        <p class="empty">{{ pager.loading() ? 'Loading…' : 'No books found.' }}</p>
+        @if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <p class="empty"><span class="empty-state">No books found.</span></p> }
       }
     </div>
 
@@ -87,6 +102,19 @@ export class MemberBooks {
   protected readonly state = inject(MemberBorrowState);
   protected readonly pager = new Pager<Book>(this.api, 'books', 12);
   protected readonly borrowing = signal<number | null>(null);
+  protected readonly category = signal('');
+  protected readonly onlyAvailable = signal(false);
+
+  /** Filters apply to the books on the current page. */
+  protected readonly categories = computed(() =>
+    [...new Set(this.pager.items().map((b) => b.categoryName))].sort((a, b) => a.localeCompare(b)),
+  );
+  protected readonly visible = computed(() =>
+    this.pager
+      .items()
+      .filter((b) => !this.category() || b.categoryName === this.category())
+      .filter((b) => !this.onlyAvailable() || b.availableCopies > 0),
+  );
 
   constructor() {
     this.pager.load();

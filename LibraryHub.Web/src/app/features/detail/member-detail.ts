@@ -17,7 +17,7 @@ import { consoleBase } from './base-link';
       <p class="alert error" role="alert">{{ e }}</p>
     }
     @if (loading()) {
-      <p class="muted">Loading…</p>
+      <div class="skeleton-row" role="status" aria-label="Loading"></div>
     }
     @if (member(); as m) {
       <header class="page-head">

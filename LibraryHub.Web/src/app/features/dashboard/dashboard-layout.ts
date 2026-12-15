@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeToggle } from '../../shared/theme';
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterLink],
+  imports: [RouterLink, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="dash">
@@ -20,6 +21,7 @@ import { AuthService } from '../../core/auth/auth.service';
               <small>{{ user.email }}</small>
             </div>
           }
+          <app-theme-toggle />
           <button type="button" class="ghost" (click)="auth.logout()">Sign out</button>
         </div>
       </header>

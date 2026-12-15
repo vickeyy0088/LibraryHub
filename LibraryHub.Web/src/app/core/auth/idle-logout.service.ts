@@ -54,7 +54,7 @@ export class IdleLogoutService {
     if (!force && now - this.lastWrite < WRITE_THROTTLE_MS) return;
     this.lastWrite = now;
     try {
-      localStorage.setItem(ACTIVITY_KEY, String(now));
+      sessionStorage.setItem(ACTIVITY_KEY, String(now));
     } catch {
       // storage unavailable
     }
@@ -62,7 +62,7 @@ export class IdleLogoutService {
 
   private clearActivity(): void {
     try {
-      localStorage.removeItem(ACTIVITY_KEY);
+      sessionStorage.removeItem(ACTIVITY_KEY);
     } catch {
       // storage unavailable
     }
@@ -70,7 +70,7 @@ export class IdleLogoutService {
 
   private idleFor(): number {
     try {
-      const last = Number(localStorage.getItem(ACTIVITY_KEY));
+      const last = Number(sessionStorage.getItem(ACTIVITY_KEY));
       return last ? Date.now() - last : 0;
     } catch {
       return 0;

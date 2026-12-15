@@ -62,8 +62,8 @@ import { PagerBar } from '../admin/pager-bar';
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="muted">
-                  {{ pager.loading() ? 'Loading…' : 'You have no loans yet.' }}
+                <td colspan="5" class="state-cell">
+                  @if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">You have no loans yet.</span> }
                 </td>
               </tr>
             }

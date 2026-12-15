@@ -76,13 +76,13 @@ import { PagerBar } from './pager-bar';
         <table>
           <thead>
             <tr>
-              <th>ID</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('id')" (click)="pager.sortBy('id')" (keydown.enter)="pager.sortBy('id')">ID</th>
               <th>Book</th>
               <th>Member</th>
-              <th>Loaned</th>
-              <th>Due</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('loanDate')" (click)="pager.sortBy('loanDate')" (keydown.enter)="pager.sortBy('loanDate')">Loaned</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('dueDate')" (click)="pager.sortBy('dueDate')" (keydown.enter)="pager.sortBy('dueDate')">Due</th>
               <th>Returned</th>
-              <th>Status</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('status')" (click)="pager.sortBy('status')" (keydown.enter)="pager.sortBy('status')">Status</th>
               <th class="actions-col">Actions</th>
             </tr>
           </thead>
@@ -104,7 +104,7 @@ import { PagerBar } from './pager-bar';
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="muted">{{ pager.loading() ? 'Loading…' : 'No loans found.' }}</td>
+                <td colspan="8" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No loans found.</span> }</td>
               </tr>
             }
           </tbody>

@@ -29,12 +29,18 @@ import { PagerBar } from './pager-bar';
       <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
         <h2 class="span-2">{{ editingId() ? 'Edit book' : 'New book' }}</h2>
         <div>
-          <label for="title">Title</label>
+          <label for="title">Title <span class="req" aria-hidden="true">*</span></label>
           <input id="title" formControlName="title" maxlength="200" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <small class="field-error">Title is required.</small>
+          }
         </div>
         <div>
-          <label for="isbn">ISBN</label>
+          <label for="isbn">ISBN <span class="req" aria-hidden="true">*</span></label>
           <input id="isbn" formControlName="isbn" maxlength="20" />
+          @if (form.controls.isbn.touched && form.controls.isbn.invalid) {
+            <small class="field-error">ISBN is required.</small>
+          }
         </div>
         <div>
           <label for="authorId">Author</label>
@@ -44,6 +50,9 @@ import { PagerBar } from './pager-bar';
               <option [ngValue]="a.id">{{ a.firstName }} {{ a.lastName }}</option>
             }
           </select>
+          @if (form.controls.authorId.touched && form.controls.authorId.invalid) {
+            <small class="field-error">Choose an author.</small>
+          }
         </div>
         <div>
           <label for="categoryId">Category</label>
@@ -53,10 +62,16 @@ import { PagerBar } from './pager-bar';
               <option [ngValue]="c.id">{{ c.name }}</option>
             }
           </select>
+          @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+            <small class="field-error">Choose a category.</small>
+          }
         </div>
         <div>
           <label for="price">Price</label>
           <input id="price" type="number" step="0.01" min="0.01" formControlName="price" />
+          @if (form.controls.price.touched && form.controls.price.invalid) {
+            <small class="field-error">Price must be above 0.</small>
+          }
         </div>
         <div class="two">
           <div>
@@ -98,12 +113,12 @@ import { PagerBar } from './pager-bar';
         <table>
           <thead>
             <tr>
-              <th>Title</th>
-              <th>ISBN</th>
-              <th>Author</th>
-              <th>Category</th>
-              <th>Price</th>
-              <th>Copies</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('title')" (click)="pager.sortBy('title')" (keydown.enter)="pager.sortBy('title')">Title</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('isbn')" (click)="pager.sortBy('isbn')" (keydown.enter)="pager.sortBy('isbn')">ISBN</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('authorName')" (click)="pager.sortBy('authorName')" (keydown.enter)="pager.sortBy('authorName')">Author</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('categoryName')" (click)="pager.sortBy('categoryName')" (keydown.enter)="pager.sortBy('categoryName')">Category</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('price')" (click)="pager.sortBy('price')" (keydown.enter)="pager.sortBy('price')">Price</th>
+              <th class="sortable" tabindex="0" scope="col" [attr.aria-sort]="pager.ariaSort('availableCopies')" (click)="pager.sortBy('availableCopies')" (keydown.enter)="pager.sortBy('availableCopies')">Copies</th>
               <th class="actions-col">Actions</th>
             </tr>
           </thead>
@@ -131,7 +146,7 @@ import { PagerBar } from './pager-bar';
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="muted">{{ pager.loading() ? 'Loading…' : 'No books found.' }}</td>
+                <td colspan="7" class="state-cell">@if (pager.loading()) { <span class="skeleton-row" aria-label="Loading"></span> } @else { <span class="empty-state">No books found.</span> }</td>
               </tr>
             }
           </tbody>

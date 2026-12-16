@@ -38,7 +38,7 @@ interface Stat {
       <section class="panel">
         <h2>Overdue loans</h2>
         @if (overdue().length === 0) {
-          <p class="muted">Nothing overdue.</p>
+          <div class="empty-block"><span class="empty-state ok">No overdue loans. Everything is on time.</span></div>
         } @else {
           <ul class="plain">
             @for (l of overdue().slice(0, 6); track l.id) {
@@ -107,6 +107,6 @@ export class LibrarianDashboard {
     this.api.getList<Loan>('loans/overdue').subscribe({ next: (r) => this.overdue.set(r), error: () => undefined });
     this.api
       .list<PopularBook>('reports/popular-books', 1, 5)
-      .subscribe({ next: (r) => this.popular.set(r.data), error: () => undefined });
+      .subscribe({ next: (r) => this.popular.set(r.data.filter((b) => b.borrowCount > 0)), error: () => undefined });
   }
 }

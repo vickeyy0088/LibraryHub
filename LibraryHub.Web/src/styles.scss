@@ -514,7 +514,9 @@ a.ghost {
 
 .admin-main {
   min-width: 0;
-  max-width: 1240px;
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
   padding: var(--space-5) var(--space-6) 56px;
 }
 
@@ -1938,4 +1940,295 @@ form .form-actions,
 .form-grid > .form-actions {
   justify-content: flex-end;
   margin-top: var(--space-2);
+}
+
+// ---- Wide screens and dashboard panels ----
+.two-col {
+  align-items: stretch;
+
+  > .panel {
+    margin: 0;
+  }
+}
+
+.empty-block {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: var(--space-4) 0;
+  text-align: center;
+}
+
+.empty-state.ok::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%237fd69a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E")
+      no-repeat center,
+    var(--success-bg);
+  border-color: rgba(127, 214, 154, 0.35);
+}
+
+@media (min-width: 1500px) {
+  .admin-main {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .stat-grid {
+    gap: var(--space-5);
+  }
+}
+
+// ---- Sidebar footer: Sign out and theme toggle on one line ----
+.admin-me .form-actions {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+
+  button {
+    align-self: center;
+    margin-top: 0;
+    height: 38px;
+  }
+
+  button.ghost.sm {
+    padding: 0 16px;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    flex: 0 0 38px;
+  }
+}
+
+.theme-toggle svg {
+  display: block;
+}
+
+// ---- Member pages: requests list, info tiles, profile header ----
+ul.plain.requests li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 130px minmax(0, 2fr) 200px;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: 14px 4px;
+
+  .title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .req-note {
+    font-size: 0.85rem;
+  }
+
+  .when {
+    text-align: right;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+
+  > .panel {
+    margin: 0;
+  }
+}
+
+.form-grid.stack {
+  grid-template-columns: minmax(0, 1fr);
+
+  .span-2 {
+    grid-column: auto;
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.info-tile {
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  dt {
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+
+    &.mono {
+      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    a {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.85rem;
+    }
+  }
+}
+
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+
+  .who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+
+    strong {
+      font-size: 1.15rem;
+    }
+
+    span {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .roles {
+    display: flex;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--blue));
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.sec-note {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  ul.plain.requests li {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .req-note,
+    .when {
+      grid-column: 1 / -1;
+      text-align: left;
+    }
+
+    .req-note:empty {
+      display: none;
+    }
+  }
+
+  .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-head .roles {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .table-wrap table {
+    min-width: 560px;
+  }
+
+  .table-wrap td.muted {
+    white-space: nowrap;
+  }
+}
+
+// ---- Equal-height cards on profile and account pages ----
+.split {
+  align-items: stretch;
+
+  > .panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > section.panel .info-grid {
+    flex: 1;
+    grid-auto-rows: 1fr;
+    margin-top: var(--space-4);
+  }
+
+  > section.panel > .info-grid:first-of-type:nth-child(2) {
+    margin-top: 0;
+  }
+}
+
+.profile-head + .info-grid {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.form-grid.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  > .form-actions {
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  > h2 {
+    margin-bottom: var(--space-2);
+  }
+}
+
+.info-tile dd {
+  line-height: 1.35;
+}
+
+.info-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }

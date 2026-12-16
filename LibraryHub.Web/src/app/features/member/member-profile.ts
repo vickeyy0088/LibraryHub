@@ -24,30 +24,39 @@ import { AdminApi } from '../admin/admin-api';
       <p class="alert error" role="alert">{{ e }}</p>
     }
 
+    <div class="split">
     <section class="panel">
       <h2>Membership</h2>
       @if (member(); as m) {
-        <dl class="kv">
-          <dt>Membership no.</dt>
-          <dd>{{ m.membershipNumber }}</dd>
-          <dt>Status</dt>
-          <dd>
-            <span class="badge" [class.warn]="!m.isActive">{{ m.isActive ? 'Active' : 'Inactive' }}</span>
-          </dd>
-          <dt>Member since</dt>
-          <dd>{{ m.membershipDate | date: 'mediumDate' }}</dd>
-          <dt>Books on loan</dt>
-          <dd>
-            {{ openLoans() }}
-            <a routerLink="../loans">View my loans</a>
-          </dd>
+        <dl class="info-grid">
+          <div class="info-tile">
+            <dt>Membership no.</dt>
+            <dd class="mono">{{ m.membershipNumber }}</dd>
+          </div>
+          <div class="info-tile">
+            <dt>Status</dt>
+            <dd>
+              <span class="badge" [class.ok]="m.isActive" [class.warn]="!m.isActive">{{ m.isActive ? 'Active' : 'Inactive' }}</span>
+            </dd>
+          </div>
+          <div class="info-tile">
+            <dt>Member since</dt>
+            <dd>{{ m.membershipDate | date: 'mediumDate' }}</dd>
+          </div>
+          <div class="info-tile">
+            <dt>Books on loan</dt>
+            <dd>
+              {{ openLoans() }}
+              <a routerLink="../loans">View my loans</a>
+            </dd>
+          </div>
         </dl>
       } @else if (!loadError()) {
         <div class="skeleton-row" role="status" aria-label="Loading"></div>
       }
     </section>
 
-    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <form class="panel form-grid stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <h2 class="span-2">Personal details</h2>
       @if (error(); as e) {
         <p class="alert error span-2" role="alert">{{ e }}</p>
@@ -68,9 +77,10 @@ import { AdminApi } from '../admin/admin-api';
         <button type="submit" class="primary" [disabled]="saving() || form.pristine">
           {{ saving() ? 'Saving…' : 'Save changes' }}
         </button>
-        <a routerLink="../account">Change password</a>
+        <a class="ghost" routerLink="../account">Change password</a>
       </div>
     </form>
+    </div>
   `,
 })
 export class MemberProfile {

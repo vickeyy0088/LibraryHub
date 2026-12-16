@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -29,25 +29,44 @@ function matches(group: AbstractControl): ValidationErrors | null {
       </div>
     </header>
 
+    <div class="split">
     <section class="panel">
       <h2>Profile</h2>
       @if (auth.user(); as user) {
-        <dl class="kv">
-          <dt>Name</dt>
-          <dd>{{ user.fullName }}</dd>
-          <dt>Email</dt>
-          <dd>{{ user.email }}</dd>
-          <dt>Role</dt>
-          <dd>
+        <div class="profile-head">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <div class="who">
+            <strong>{{ user.fullName }}</strong>
+            <span class="muted">{{ user.email }}</span>
+          </div>
+          <span class="roles">
             @for (r of user.roles; track r) {
-              <span class="badge">{{ r }}</span>
+              <span class="badge info">{{ r }}</span>
             }
-          </dd>
+          </span>
+        </div>
+        <dl class="info-grid">
+          <div class="info-tile">
+            <dt>Account type</dt>
+            <dd>{{ user.roles.join(', ') }}</dd>
+          </div>
+          <div class="info-tile">
+            <dt>Auto sign-out</dt>
+            <dd>After 20 minutes idle</dd>
+          </div>
+          <div class="info-tile">
+            <dt>Session</dt>
+            <dd>Ends when you close the tab</dd>
+          </div>
+          <div class="info-tile">
+            <dt>Password</dt>
+            <dd>Update it using the form</dd>
+          </div>
         </dl>
       }
     </section>
 
-    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <form class="panel form-grid stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <h2 class="span-2">Change password</h2>
       @if (error(); as e) {
         <p class="alert error span-2" role="alert">{{ e }}</p>
@@ -76,12 +95,23 @@ function matches(group: AbstractControl): ValidationErrors | null {
         </button>
       </div>
     </form>
+    </div>
   `,
 })
 export class MemberAccount {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
   private readonly toast = inject(ToastService);
+
+  protected readonly initials = computed(
+    () =>
+      (this.auth.user()?.fullName ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('') || '?',
+  );
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);

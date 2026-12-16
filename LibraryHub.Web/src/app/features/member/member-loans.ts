@@ -19,15 +19,15 @@ import { PagerBar } from '../admin/pager-bar';
     @if (requests().length > 0) {
       <section class="panel">
         <h2>My requests</h2>
-        <ul class="plain">
+        <ul class="plain requests">
           @for (r of requests(); track r.id) {
             <li>
-              {{ r.bookTitle }}
-              <span class="badge" [class.warn]="r.status === 'Pending'" [class.ok]="r.status === 'Approved'" [class.danger]="r.status === 'Rejected'">{{ r.status }}</span>
-              @if (r.rejectionReason) {
-                <small class="muted">Reason: {{ r.rejectionReason }}</small>
-              }
-              <small class="muted">{{ r.requestedAt | date: 'medium' }}</small>
+              <span class="title">{{ r.bookTitle }}</span>
+              <span class="status">
+                <span class="badge" [class.warn]="r.status === 'Pending'" [class.ok]="r.status === 'Approved'" [class.danger]="r.status === 'Rejected'">{{ r.status }}</span>
+              </span>
+              <small class="req-note muted">{{ r.rejectionReason ? 'Reason: ' + r.rejectionReason : '' }}</small>
+              <small class="when muted">{{ r.requestedAt | date: 'medium' }}</small>
             </li>
           }
         </ul>
@@ -35,6 +35,7 @@ import { PagerBar } from '../admin/pager-bar';
     }
 
     <section class="panel">
+      <h2>Borrowed books</h2>
       @if (pager.error(); as e) {
         <p class="alert error" role="alert">{{ e }}</p>
       }

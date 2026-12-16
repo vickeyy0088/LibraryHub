@@ -7,7 +7,8 @@
 
     <nav class="links" aria-label="Primary">
       <a routerLink="/">Home</a>
-      <a href="#quote">Inspiration</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
       <a href="#roles">Who it's for</a>
     </nav>
 
@@ -23,54 +24,239 @@
 
   <main>
     <section class="hero">
-      <p class="pill"><span class="dot" aria-hidden="true"></span>Verified study spaces</p>
-      <h1>Find Your <span class="accent">Perfect</span><br />Study Space</h1>
-      <p class="lead">
-        Discover verified libraries, coworking seats and study cafés.<br />
-        Real-time availability, no waiting, no hassle.
-      </p>
+      <div class="hero-copy">
+        <p class="pill"><span class="dot" aria-hidden="true"></span>Library management, made simple</p>
+        <h1>Your Library, <span class="accent">Organised</span><br />Borrow Smarter</h1>
+        <p class="lead">
+          Browse the catalogue, request books in a click and track every loan.<br />
+          Librarians approve requests and manage returns from one dashboard.
+        </p>
 
-      <div class="cta">
-        @if (auth.isAuthenticated()) {
-          <a class="btn btn-solid btn-lg" [routerLink]="dashboardUrl()">Open my dashboard</a>
-        } @else {
-          <a class="btn btn-solid btn-lg" routerLink="/register">Create free account</a>
-          <a class="btn btn-ghost btn-lg" routerLink="/login">I already have an account</a>
-        }
+        <div class="cta">
+          @if (auth.isAuthenticated()) {
+            <a class="btn btn-solid btn-lg" [routerLink]="dashboardUrl()">Open my dashboard</a>
+          } @else {
+            <a class="btn btn-solid btn-lg" routerLink="/register">Create free account</a>
+            <a class="btn btn-ghost btn-lg" routerLink="/login">Sign in</a>
+          }
+        </div>
+
+        <ul class="stats" aria-label="Highlights">
+          <li><strong>14-day</strong> Loans</li>
+          <li><strong>One-click</strong> Approval</li>
+          <li><strong>Live</strong> Availability</li>
+        </ul>
       </div>
+      <div class="hero-art">
+<svg class="hero-svg" viewBox="0 0 480 480" role="img" aria-label="Illustration of an anime-style boy with headphones reading an open book, surrounded by floating books">
+  <defs>
+    <radialGradient id="glowG" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f25f5c" stop-opacity=".42" />
+      <stop offset=".6" stop-color="#4f7cff" stop-opacity=".16" />
+      <stop offset="1" stop-color="#4f7cff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="irisG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7aa2ff" /><stop offset="1" stop-color="#2a3f9e" />
+    </linearGradient>
+    <linearGradient id="hoodG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f8bff" /><stop offset="1" stop-color="#3b5fd6" />
+    </linearGradient>
+    <symbol id="bk" viewBox="0 0 56 76">
+      <rect width="56" height="76" rx="6" fill="var(--b)" />
+      <rect width="11" height="76" rx="5" fill="rgba(0,0,0,.25)" />
+      <rect x="20" y="16" width="28" height="4" rx="2" fill="rgba(255,255,255,.75)" />
+      <rect x="20" y="26" width="19" height="4" rx="2" fill="rgba(255,255,255,.5)" />
+      <rect x="20" y="58" width="28" height="3" rx="1.5" fill="rgba(255,255,255,.35)" />
+    </symbol>
+  </defs>
 
-      <ul class="stats" aria-label="Highlights">
-        <li><strong>5</strong> Cities</li>
-        <li><strong>24×7</strong> Access</li>
-        <li><strong>Instant</strong> Updates</li>
-      </ul>
+  <circle cx="240" cy="250" r="232" fill="url(#glowG)" />
+  <circle class="ring" cx="240" cy="250" r="205" fill="none" stroke="#fff" stroke-opacity=".14" stroke-dasharray="6 12" />
+
+  <g transform="translate(26 86) rotate(-18)"><use class="float" href="#bk" width="56" height="76" style="--b:#f25f5c;animation-delay:0s" /></g>
+  <g transform="translate(398 58) rotate(14)"><use class="float" href="#bk" width="56" height="76" style="--b:#4f7cff;animation-delay:-1.4s" /></g>
+  <g transform="translate(410 252) rotate(22)"><use class="float" href="#bk" width="56" height="76" style="--b:#f5b041;animation-delay:-2.6s" /></g>
+  <g transform="translate(18 262) rotate(-12)"><use class="float" href="#bk" width="56" height="76" style="--b:#34c28a;animation-delay:-0.8s" /></g>
+  <g transform="translate(384 380) rotate(-10)"><use class="float" href="#bk" width="56" height="76" style="--b:#a78bfa;animation-delay:-3.4s" /></g>
+  <g transform="translate(52 388) rotate(16)"><use class="float" href="#bk" width="56" height="76" style="--b:#2dd4bf;animation-delay:-2s" /></g>
+  <path class="twinkle" transform="translate(120 118) scale(1.2)" style="animation-delay:0s" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="#fff" /><path class="twinkle" transform="translate(372 150) scale(1)" style="animation-delay:-0.8s" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="#fff" /><path class="twinkle" transform="translate(88 332) scale(0.9)" style="animation-delay:-1.6s" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="#fff" /><path class="twinkle" transform="translate(402 336) scale(1.1)" style="animation-delay:-0.4s" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="#fff" /><path class="twinkle" transform="translate(300 52) scale(0.8)" style="animation-delay:-1.2s" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="#fff" />
+
+  <g class="boy">
+    <rect x="222" y="246" width="36" height="38" rx="12" fill="#f0c3a0" />
+    <path d="M118 446 C118 332 165 282 240 278 C315 282 362 332 362 446 Z" fill="url(#hoodG)" />
+    <path d="M196 286 Q240 326 284 286 L276 277 Q240 302 204 277 Z" fill="#2f4fbf" />
+    <path d="M227 310 L225 340 M253 310 L255 340" stroke="#e8edff" stroke-width="3" stroke-linecap="round" />
+    <path d="M158 322 C124 346 128 380 150 392" stroke="#3f64e0" stroke-width="34" stroke-linecap="round" fill="none" />
+    <path d="M322 322 C356 346 352 380 330 392" stroke="#3f64e0" stroke-width="34" stroke-linecap="round" fill="none" />
+
+    <circle cx="178" cy="198" r="10" fill="#ffd9bf" />
+    <circle cx="302" cy="198" r="10" fill="#ffd9bf" />
+    <path d="M177 186 C177 138 205 122 240 122 C275 122 303 138 303 186 C303 224 276 258 240 260 C204 258 177 224 177 186 Z" fill="#ffd9bf" />
+
+    <path d="M174 192 C166 150 176 118 200 102 L194 72 L222 92 L232 56 L250 88 L274 60 L274 96 L302 82 L296 112 C316 130 318 164 308 192 C302 166 292 150 276 142 L268 160 L252 140 L238 162 L224 142 L208 158 C192 160 180 174 174 192 Z" fill="#26346b" />
+    <path d="M174 192 L178 220 L187 196 Z" fill="#26346b" />
+    <path d="M308 192 L304 220 L295 196 Z" fill="#26346b" /><path d="M226 100 C238 92 256 92 268 98" stroke="#4a5fb8" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7" /><g class="phones"><path d="M170 178 C166 100 314 100 310 178" stroke="#1d2142" stroke-width="9" stroke-linecap="round" fill="none" /><rect x="158" y="170" width="20" height="46" rx="9" fill="#f25f5c" /><rect x="162" y="178" width="8" height="30" rx="4" fill="#c23f3c" /><rect x="302" y="170" width="20" height="46" rx="9" fill="#f25f5c" /><rect x="310" y="178" width="8" height="30" rx="4" fill="#c23f3c" /></g>
+    
+
+    <path d="M196 178 L226 170 M254 170 L284 178" stroke="#1b2350" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <g class="eye">
+      <ellipse cx="212" cy="198" rx="13" ry="16" fill="#fff" />
+      <ellipse cx="212" cy="200" rx="9.5" ry="13" fill="url(#irisG)" />
+      <circle cx="212" cy="202" r="4.5" fill="#0b1230" />
+      <circle cx="208" cy="195" r="3.4" fill="#fff" /><circle cx="216" cy="206" r="1.6" fill="#fff" />
+    </g>
+    <g class="eye">
+      <ellipse cx="268" cy="198" rx="13" ry="16" fill="#fff" />
+      <ellipse cx="268" cy="200" rx="9.5" ry="13" fill="url(#irisG)" />
+      <circle cx="268" cy="202" r="4.5" fill="#0b1230" />
+      <circle cx="264" cy="195" r="3.4" fill="#fff" /><circle cx="272" cy="206" r="1.6" fill="#fff" />
+    </g>
+    <path d="M199 189 Q212 183 226 189 M254 189 Q268 183 281 189" stroke="#1b2350" stroke-width="3" stroke-linecap="round" fill="none" />
+    <path d="M240 214 l-2.5 6" stroke="#d9a285" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M230 232 Q242 241 253 229" stroke="#b5524f" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+    <path d="M112 338 L240 356 L368 338 L368 424 L240 446 L112 424 Z" fill="#c23f3c" />
+    <path d="M124 332 Q182 334 240 350 L240 434 Q182 416 124 414 Z" fill="#f4f6ff" />
+    <path d="M356 332 Q298 334 240 350 L240 434 Q298 416 356 414 Z" fill="#fff" />
+    <path d="M142 356 Q190 358 224 370 M142 372 Q190 374 224 386 M142 388 Q178 390 224 402" stroke="#c8cde0" stroke-width="3" stroke-linecap="round" fill="none" />
+    <path d="M338 356 Q290 358 256 370 M338 372 Q290 374 256 386 M338 388 Q302 390 256 402" stroke="#c8cde0" stroke-width="3" stroke-linecap="round" fill="none" />
+    <path d="M240 350 L240 434" stroke="#d5d9ea" stroke-width="2" />
+    <path class="flip" d="M240 350 Q298 334 356 332 L356 414 Q298 416 240 434 Z" fill="#eef1fb" stroke="#d5d9ea" />
+    <circle cx="150" cy="396" r="14" fill="#ffd9bf" />
+    <circle cx="330" cy="396" r="14" fill="#ffd9bf" />
+  </g>
+</svg>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2 class="reveal">Everything a library needs</h2>
+      <p class="section-sub">From the first search to the last return, in one place.</p>
+      <div class="grid features">
+        <article class="tile reveal" style="--c:#f25f5c">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <h3>Search the catalogue</h3>
+          <p>Find books by title or ISBN, filter by category and see how many copies are free.</p>
+        </article>
+        <article class="tile reveal" style="--c:#4f7cff">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4z"/></svg>
+          </span>
+          <h3>Request to borrow</h3>
+          <p>Members send a request and follow its status: pending, approved or rejected.</p>
+        </article>
+        <article class="tile reveal" style="--c:#34c28a">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+          </span>
+          <h3>Librarian approval</h3>
+          <p>Librarians review each request and approve it or reject it with a reason.</p>
+        </article>
+        <article class="tile reveal" style="--c:#f5b041">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>
+          </span>
+          <h3>Loans and due dates</h3>
+          <p>Every loan has a due date, and overdue books are flagged so nothing slips by.</p>
+        </article>
+        <article class="tile reveal" style="--c:#a78bfa">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+          </span>
+          <h3>Reports</h3>
+          <p>See popular books and member activity at a glance.</p>
+        </article>
+        <article class="tile reveal" style="--c:#2dd4bf">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h3>Secure by role</h3>
+          <p>Members, librarians and admins each see only what they need. Idle sessions end after 20 minutes.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <h2 class="reveal">How it works</h2>
+      <p class="section-sub">Three steps from sign-up to reading.</p>
+      <ol class="steps">
+        <li class="reveal">
+          <span class="step-no" aria-hidden="true">1</span>
+          <h3>Create an account</h3>
+          <p>Sign up for free and sign in.</p>
+        </li>
+        <li class="reveal">
+          <span class="step-no" aria-hidden="true">2</span>
+          <h3>Browse and request</h3>
+          <p>Find a book you like and send a borrow request.</p>
+        </li>
+        <li class="reveal">
+          <span class="step-no" aria-hidden="true">3</span>
+          <h3>Pick up and return</h3>
+          <p>Collect it once a librarian approves, and return it by the due date.</p>
+        </li>
+      </ol>
     </section>
 
     <section id="quote" class="section">
-      <blockquote class="quote">
+      <blockquote class="quote reveal">
         <p>“The more that you read, the more things you will know. The more that you learn, the more places you’ll go.”</p>
         <footer>— Dr. Seuss</footer>
       </blockquote>
     </section>
 
     <section id="roles" class="section">
-      <h2>One platform, three roles</h2>
+      <h2 class="reveal">One platform, three roles</h2>
       <div class="grid three">
-        <article class="tile">
+        <article class="tile reveal" style="--c:#f25f5c">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </span>
           <h3>Members</h3>
-          <p>Browse libraries and manage your study membership.</p>
+          <p>Browse books, request loans and track what's due. Your history is always in one place.</p>
         </article>
-        <article class="tile">
+        <article class="tile reveal" style="--c:#4f7cff">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg>
+          </span>
           <h3>Librarians</h3>
-          <p>Run your library, books and members from one place.</p>
+          <p>Approve requests, issue and return loans, and keep authors, categories and books up to date.</p>
         </article>
-        <article class="tile">
+        <article class="tile reveal" style="--c:#a78bfa">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+          </span>
           <h3>Admins</h3>
-          <p>Oversee users, libraries and platform activity.</p>
+          <p>Manage users and roles, see reports and keep an eye on system health.</p>
         </article>
       </div>
     </section>
+    <section class="cta-band reveal">
+      <h2>Ready to find your next read?</h2>
+      <p class="section-sub">Join LibraryHub and keep every book, request and loan in one place.</p>
+      <div class="cta center-cta">
+        @if (auth.isAuthenticated()) {
+          <a class="btn btn-solid btn-lg" [routerLink]="dashboardUrl()">Open my dashboard</a>
+        } @else {
+          <a class="btn btn-solid btn-lg" routerLink="/register">Create free account</a>
+          <a class="btn btn-ghost btn-lg" routerLink="/login">Sign in</a>
+        }
+      </div>
+      <svg class="shelf" viewBox="0 0 1062 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="spine" style="--i:0"><rect x="6" y="52" width="22" height="52" rx="3" fill="#f25f5c" /><rect x="6" y="62" width="22" height="4" fill="rgba(255,255,255,.45)" /><rect x="15.5" y="74" width="3" height="18" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:1"><rect x="31" y="43" width="32" height="61" rx="3" fill="#4f7cff" /><rect x="31" y="53" width="32" height="4" fill="rgba(255,255,255,.45)" /><rect x="45.5" y="65" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:2"><rect x="66" y="34" width="42" height="70" rx="3" fill="#f5b041" /><rect x="66" y="44" width="42" height="4" fill="rgba(255,255,255,.45)" /><rect x="85.5" y="56" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:3"><rect x="111" y="25" width="27" height="79" rx="3" fill="#34c28a" /><rect x="111" y="35" width="27" height="4" fill="rgba(255,255,255,.45)" /><rect x="123" y="47" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:4"><rect x="141" y="16" width="37" height="88" rx="3" fill="#a78bfa" /><rect x="141" y="26" width="37" height="4" fill="rgba(255,255,255,.45)" /><rect x="158" y="38" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:5"><rect x="181" y="7" width="22" height="97" rx="3" fill="#2dd4bf" /><rect x="181" y="17" width="22" height="4" fill="rgba(255,255,255,.45)" /><rect x="190.5" y="29" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:6"><rect x="206" y="52" width="32" height="52" rx="3" fill="#ff8fab" /><rect x="206" y="62" width="32" height="4" fill="rgba(255,255,255,.45)" /><rect x="220.5" y="74" width="3" height="18" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:7"><rect x="241" y="43" width="42" height="61" rx="3" fill="#f25f5c" /><rect x="241" y="53" width="42" height="4" fill="rgba(255,255,255,.45)" /><rect x="260.5" y="65" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:8"><rect x="286" y="34" width="27" height="70" rx="3" fill="#4f7cff" /><rect x="286" y="44" width="27" height="4" fill="rgba(255,255,255,.45)" /><rect x="298" y="56" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:9"><rect x="316" y="25" width="37" height="79" rx="3" fill="#f5b041" /><rect x="316" y="35" width="37" height="4" fill="rgba(255,255,255,.45)" /><rect x="333" y="47" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:10"><rect x="356" y="16" width="22" height="88" rx="3" fill="#34c28a" /><rect x="356" y="26" width="22" height="4" fill="rgba(255,255,255,.45)" /><rect x="365.5" y="38" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:11"><rect x="381" y="7" width="32" height="97" rx="3" fill="#a78bfa" /><rect x="381" y="17" width="32" height="4" fill="rgba(255,255,255,.45)" /><rect x="395.5" y="29" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:12"><rect x="416" y="52" width="42" height="52" rx="3" fill="#2dd4bf" /><rect x="416" y="62" width="42" height="4" fill="rgba(255,255,255,.45)" /><rect x="435.5" y="74" width="3" height="18" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:13"><rect x="461" y="43" width="27" height="61" rx="3" fill="#ff8fab" /><rect x="461" y="53" width="27" height="4" fill="rgba(255,255,255,.45)" /><rect x="473" y="65" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:14"><rect x="491" y="34" width="37" height="70" rx="3" fill="#f25f5c" /><rect x="491" y="44" width="37" height="4" fill="rgba(255,255,255,.45)" /><rect x="508" y="56" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:15"><rect x="531" y="25" width="22" height="79" rx="3" fill="#4f7cff" /><rect x="531" y="35" width="22" height="4" fill="rgba(255,255,255,.45)" /><rect x="540.5" y="47" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:16"><rect x="556" y="16" width="32" height="88" rx="3" fill="#f5b041" /><rect x="556" y="26" width="32" height="4" fill="rgba(255,255,255,.45)" /><rect x="570.5" y="38" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:17"><rect x="591" y="7" width="42" height="97" rx="3" fill="#34c28a" /><rect x="591" y="17" width="42" height="4" fill="rgba(255,255,255,.45)" /><rect x="610.5" y="29" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:18"><rect x="636" y="52" width="27" height="52" rx="3" fill="#a78bfa" /><rect x="636" y="62" width="27" height="4" fill="rgba(255,255,255,.45)" /><rect x="648" y="74" width="3" height="18" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:19"><rect x="666" y="43" width="37" height="61" rx="3" fill="#2dd4bf" /><rect x="666" y="53" width="37" height="4" fill="rgba(255,255,255,.45)" /><rect x="683" y="65" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:20"><rect x="706" y="34" width="22" height="70" rx="3" fill="#ff8fab" /><rect x="706" y="44" width="22" height="4" fill="rgba(255,255,255,.45)" /><rect x="715.5" y="56" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:21"><rect x="731" y="25" width="32" height="79" rx="3" fill="#f25f5c" /><rect x="731" y="35" width="32" height="4" fill="rgba(255,255,255,.45)" /><rect x="745.5" y="47" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:22"><rect x="766" y="16" width="42" height="88" rx="3" fill="#4f7cff" /><rect x="766" y="26" width="42" height="4" fill="rgba(255,255,255,.45)" /><rect x="785.5" y="38" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:23"><rect x="811" y="7" width="27" height="97" rx="3" fill="#f5b041" /><rect x="811" y="17" width="27" height="4" fill="rgba(255,255,255,.45)" /><rect x="823" y="29" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:24"><rect x="841" y="52" width="37" height="52" rx="3" fill="#34c28a" /><rect x="841" y="62" width="37" height="4" fill="rgba(255,255,255,.45)" /><rect x="858" y="74" width="3" height="18" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:25"><rect x="881" y="43" width="22" height="61" rx="3" fill="#a78bfa" /><rect x="881" y="53" width="22" height="4" fill="rgba(255,255,255,.45)" /><rect x="890.5" y="65" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:26"><rect x="906" y="34" width="32" height="70" rx="3" fill="#2dd4bf" /><rect x="906" y="44" width="32" height="4" fill="rgba(255,255,255,.45)" /><rect x="920.5" y="56" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:27"><rect x="941" y="25" width="42" height="79" rx="3" fill="#ff8fab" /><rect x="941" y="35" width="42" height="4" fill="rgba(255,255,255,.45)" /><rect x="960.5" y="47" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:28"><rect x="986" y="16" width="27" height="88" rx="3" fill="#f25f5c" /><rect x="986" y="26" width="27" height="4" fill="rgba(255,255,255,.45)" /><rect x="998" y="38" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><g class="spine" style="--i:29"><rect x="1016" y="7" width="37" height="97" rx="3" fill="#4f7cff" /><rect x="1016" y="17" width="37" height="4" fill="rgba(255,255,255,.45)" /><rect x="1033" y="29" width="3" height="22" rx="1.5" fill="rgba(0,0,0,.22)" /></g><rect x="0" y="104" width="1062" height="8" rx="4" fill="#232c42" /></svg>
+    </section>
   </main>
 
-  <footer class="footer">© LibraryHub</footer>
+  <footer class="footer">
+    <p>© 2026 LibraryHub · Built for libraries that value their readers' time.</p>
+    <nav class="footer-links" aria-label="Footer">
+      @if (auth.isAuthenticated()) {
+        <a [routerLink]="dashboardUrl()">Dashboard</a>
+      } @else {
+        <a routerLink="/login">Sign in</a>
+        <a routerLink="/register">Register</a>
+      }
+    </nav>
+  </footer>
 </div>

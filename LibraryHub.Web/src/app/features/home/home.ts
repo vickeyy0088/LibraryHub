@@ -16,11 +16,28 @@ export class Home {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    afterNextRender(() => this.revealOnScroll());
+    afterNextRender(() => {
+      this.revealOnScroll();
+      this.pauseOffscreenAnimations();
+    });
   }
 
   protected dashboardUrl(): string {
     return dashboardUrlFor(this.auth.user()?.roles ?? []);
+  }
+
+  /** Pauses the endless hero and shelf animations while they are scrolled out of view. */
+  private pauseOffscreenAnimations(): void {
+    const root = this.host.nativeElement;
+    if (!('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle('offscreen', !entry.isIntersecting);
+      }
+    });
+    root.querySelectorAll<HTMLElement | SVGElement>('.hero-art, .shelf').forEach((el) => observer.observe(el));
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   private revealOnScroll(): void {

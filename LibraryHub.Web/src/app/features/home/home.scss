@@ -392,7 +392,6 @@ h1 {
   width: min(100%, 460px);
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.35));
 }
 
 .hero-svg {
@@ -586,7 +585,8 @@ h1 {
   max-height: 140px;
   margin: 48px auto 0;
 
-  .spine {
+  // Only every third spine animates: 30 separate SVG animations cost more than they add
+  .spine:nth-child(3n + 1) {
     transform-box: fill-box;
     transform-origin: bottom;
     animation: lift 3.6s ease-in-out infinite;
@@ -780,4 +780,10 @@ h1 {
   .tile:hover .tile-icon {
     transform: none;
   }
+}
+
+// Infinite animations stop while their section is off screen (toggled from home.ts)
+.hero-art.offscreen .hero-svg *,
+.shelf.offscreen * {
+  animation-play-state: paused;
 }

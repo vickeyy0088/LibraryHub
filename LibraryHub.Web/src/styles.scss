@@ -118,11 +118,20 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   line-height: 1.5;
+  background: var(--bg);
+}
+
+// A fixed background-attachment repaints on every scroll frame; a fixed layer of its own is composited once.
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(ellipse 60% 50% at 15% 45%, var(--glow-1), transparent 70%),
-    radial-gradient(ellipse 50% 50% at 90% 55%, var(--glow-2), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
+    radial-gradient(ellipse 50% 50% at 90% 55%, var(--glow-2), transparent 70%);
+  will-change: transform;
 }
 
 a {

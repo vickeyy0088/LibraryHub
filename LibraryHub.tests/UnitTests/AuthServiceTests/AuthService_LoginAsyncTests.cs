@@ -186,10 +186,8 @@ public class AuthService_LoginAsyncTests
 
         _jwtServiceMock.Verify(x => x.GenerateTokensAsync(existingUser, userRoles), Times.Once);
 
-        // A Member-role user without a member profile gets one, so borrowing and the profile page work
-        var member = _dbContext.Members.Should().ContainSingle(m => m.ApplicationUserId == "user-123").Subject;
-        member.IsActive.Should().BeTrue();
-        member.MembershipNumber.Should().StartWith("MEM-");
+        // Logging in must not create a membership: staff add members
+        _dbContext.Members.Should().BeEmpty();
     }
 
     [Fact]

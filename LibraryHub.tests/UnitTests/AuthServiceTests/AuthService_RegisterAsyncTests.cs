@@ -246,7 +246,7 @@ public class AuthService_RegisterAsyncTests
         result.Data.Role.Should().Be("Member");
 
         // Registering as a Member also creates the member profile needed to borrow books
-        _dbContext.Members.Should().ContainSingle(m => m.ApplicationUserId == result.Data.UserId);
+        _dbContext.Members.Should().BeEmpty(); // staff add members, registering does not
     }
 
     #region Private Identity Mock Helpers

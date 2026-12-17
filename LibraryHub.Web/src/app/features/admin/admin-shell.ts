@@ -1,11 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { MembershipService, roleLabel } from '../../core/auth/membership.service';
+import { MembershipRequestsState } from '../membership/membership-requests';
 import { BorrowRequestsState } from '../borrow/borrow-requests';
 import { MemberBorrowState } from '../member/member-borrow-state';
 import { HealthDot } from '../../shared/health';
 import { BackButton } from '../../shared/back-button';
 import { ThemeToggle } from '../../shared/theme';
+
+const POLL_MS = 15_000;
 
 const NAV_ICONS: Record<string, string> = {
   Overview: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -60,8 +66,11 @@ const NAV_ICONS: Record<string, string> = {
                 </svg>
                 {{ item.label }}
               </span>
-              @if (item.badge && requests.pendingCount() > 0) {
+              @if (item.badge === 'borrow' && requests.pendingCount() > 0) {
                 <span class="badge warn" aria-label="pending requests">{{ requests.pendingCount() }}</span>
+              }
+              @if (item.badge === 'membership' && membershipRequests.pendingCount() > 0) {
+                <span class="badge warn" aria-label="pending membership requests">{{ membershipRequests.pendingCount() }}</span>
               }</a
             >
           }
@@ -75,6 +84,9 @@ const NAV_ICONS: Record<string, string> = {
           @if (auth.user(); as user) {
             <strong>{{ user.fullName }}</strong>
             <small>{{ user.email }}</small>
+            @if (isMember) {
+              <span class="badge info">{{ memberLabel() }}</span>
+            }
           }
           <div class="form-actions">
             <button type="button" class="ghost sm" (click)="auth.logout()">Sign out</button>
@@ -107,12 +119,21 @@ export class AdminShell {
   protected readonly auth = inject(AuthService);
   protected readonly requests = inject(BorrowRequestsState);
   private readonly memberState = inject(MemberBorrowState);
+  private readonly membership = inject(MembershipService);
+  protected readonly membershipRequests = inject(MembershipRequestsState);
+  protected readonly memberLabel = computed(() => roleLabel('Member', this.membership.hasMembership()));
 
   constructor() {
     this.auth.loadCurrentUser().subscribe({ error: () => undefined });
     const destroyRef = inject(DestroyRef);
     if (this.base === '/librarian') this.requests.poll(destroyRef);
+    if (!this.isMember) this.membershipRequests.poll(destroyRef);
     if (this.isMember) {
+      this.membership.reset();
+      this.membership.refresh();
+      timer(POLL_MS, POLL_MS)
+        .pipe(takeUntilDestroyed(destroyRef))
+        .subscribe(() => this.membership.hasMembership() !== true && this.membership.refresh());
       this.memberState.reset();
       this.memberState.poll(destroyRef);
     }
@@ -121,7 +142,7 @@ export class AdminShell {
   protected readonly isMember = inject(ActivatedRoute).snapshot.data['base'] === '/member';
   protected readonly base = inject(ActivatedRoute).snapshot.data['base'] as string;
 
-  protected readonly nav: { path: string; label: string; badge?: boolean }[] =
+  protected readonly nav: { path: string; label: string; badge?: 'borrow' | 'membership' }[] =
     this.base === '/member'
       ? [
           { path: this.base, label: 'Overview' },
@@ -135,9 +156,9 @@ export class AdminShell {
           { path: `${this.base}/books`, label: 'Books' },
           { path: `${this.base}/authors`, label: 'Authors' },
           { path: `${this.base}/categories`, label: 'Categories' },
-          { path: `${this.base}/members`, label: 'Members' },
+          { path: `${this.base}/members`, label: 'Members', badge: 'membership' as const },
           ...(this.base === '/librarian'
-            ? [{ path: `${this.base}/requests`, label: 'Borrow requests', badge: true }]
+            ? [{ path: `${this.base}/requests`, label: 'Borrow requests', badge: 'borrow' as const }]
             : []),
           { path: `${this.base}/loans`, label: 'Loans' },
           ...(this.base === '/admin'

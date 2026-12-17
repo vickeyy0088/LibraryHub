@@ -14,6 +14,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Member> Members { get; set; }
     public DbSet<Loan> Loans { get; set; }
     public DbSet<BorrowRequest> BorrowRequests { get; set; }
+    public DbSet<MembershipRequest> MembershipRequests { get; set; }
     public DbSet<Test1> Test1 { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -98,6 +99,31 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         builder.Entity<BorrowRequest>()
             .HasIndex(r => new { r.Status, r.RequestedAt });
+
+        builder.Entity<MembershipRequest>()
+            .HasOne(r => r.ApplicationUser)
+            .WithMany()
+            .HasForeignKey(r => r.ApplicationUserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Status doubles as a concurrency token: a second approve/reject of the same request fails to save
+        builder.Entity<MembershipRequest>()
+            .Property(r => r.Status)
+            .HasMaxLength(20)
+            .IsConcurrencyToken();
+
+        builder.Entity<MembershipRequest>()
+            .Property(r => r.RejectionReason)
+            .HasMaxLength(300);
+
+        builder.Entity<MembershipRequest>()
+            .HasIndex(r => new { r.Status, r.RequestedAt });
+
+        // At most one pending request per user
+        builder.Entity<MembershipRequest>()
+            .HasIndex(r => r.ApplicationUserId)
+            .HasFilter("\"Status\" = 'Pending'")
+            .IsUnique();
 
         builder.Entity<RefreshToken>()  // RefreshToken User - (1-M)
             .HasOne(x => x.User)

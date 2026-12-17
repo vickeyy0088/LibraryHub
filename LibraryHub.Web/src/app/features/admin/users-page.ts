@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { errorMessage } from '../../core/auth/api-error';
-import { ManagedUser } from '../../core/models/library.models';
+import { roleLabel } from '../../core/auth/membership.service';
+import { ManagedUser, Member } from '../../core/models/library.models';
 import { ConfirmService } from '../../shared/confirm';
 import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
@@ -52,7 +53,7 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
                 <td class="muted">{{ u.email }}</td>
                 <td>
                   @for (r of u.roles; track r) {
-                    <span class="badge">{{ r }}</span>
+                    <span class="badge">{{ label(u.id, r) }}</span>
                   } @empty {
                     <span class="muted">none</span>
                   }
@@ -90,11 +91,20 @@ export class UsersPage {
   private readonly dialog = inject(ConfirmService);
   protected readonly pager = new Pager<ManagedUser>(this.api, 'users');
   protected readonly roles = ROLES;
+  private readonly memberIds = signal<ReadonlySet<string> | null>(null);
   protected readonly busy = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
   constructor() {
     this.pager.load();
+    this.api.list<Member>('members', 1, 100).subscribe({
+      next: (r) => this.memberIds.set(new Set(r.data.map((m) => m.applicationUserId))),
+      error: () => undefined,
+    });
+  }
+
+  protected label(userId: string, role: string): string {
+    return roleLabel(role, this.memberIds()?.has(userId) ?? null);
   }
 
   protected toggle(user: ManagedUser, role: string): void {
@@ -119,6 +129,10 @@ export class UsersPage {
         this.busy.set(null);
         this.toast.success(`${role} ${has ? 'removed from' : 'assigned to'} ${user.fullName}.`);
         this.pager.load();
+    this.api.list<Member>('members', 1, 100).subscribe({
+      next: (r) => this.memberIds.set(new Set(r.data.map((m) => m.applicationUserId))),
+      error: () => undefined,
+    });
       },
       error: (e: unknown) => {
         this.busy.set(null);

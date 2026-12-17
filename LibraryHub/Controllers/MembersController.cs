@@ -21,6 +21,14 @@ public class MembersController(IMemberRepository repo) : ControllerBase
         return Ok(members);
     }
 
+    [HttpGet("available-users")]
+    [Authorize(Roles = "Admin,Librarian")]
+    public async Task<IActionResult> GetAvailableUsers([FromQuery] PaginationParams query)
+    {
+        var users = await _repo.GetAvailableUsersAsync(query);
+        return Ok(users);
+    }
+
     [HttpGet("me")]
     [Authorize]
     public async Task<IActionResult> GetMine()
@@ -44,7 +52,7 @@ public class MembersController(IMemberRepository repo) : ControllerBase
     [Authorize(Roles = "Admin,Librarian")]
     public async Task<IActionResult> Create(MemberCreateDto request)
     {
-        var member = await _repo.CreateAsync(request);
+        var member = await _repo.CreateAsync(request, User.FindFirstValue(ClaimTypes.NameIdentifier));
         return Ok(member);
     }
 

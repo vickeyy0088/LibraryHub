@@ -3,24 +3,24 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/auth/api-error';
-import { ManagedUser, Member } from '../../core/models/library.models';
+import { Member } from '../../core/models/library.models';
 import { RouterLink } from '@angular/router';
 import { ConfirmService } from '../../shared/confirm';
 import { ToastService } from '../../shared/toast';
 import { AdminApi, Pager } from './admin-api';
 import { PagerBar } from './pager-bar';
+import { MembershipRequests } from '../membership/membership-requests';
 
 @Component({
   selector: 'app-members-page',
-  imports: [ReactiveFormsModule, PagerBar, DatePipe, RouterLink],
+  imports: [ReactiveFormsModule, PagerBar, DatePipe, RouterLink, MembershipRequests],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
       <div>
         <h1>Members</h1>
-        <p class="muted">Give registered users a library membership.</p>
+        <p class="muted">Approve membership requests and manage existing members.</p>
       </div>
-      <button type="button" class="primary" (click)="startCreate()">+ Add member</button>
     </header>
     @if (error(); as e) {
       <p class="alert error" role="alert">{{ e }}</p>
@@ -28,22 +28,7 @@ import { PagerBar } from './pager-bar';
 
     @if (formOpen()) {
       <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <h2 class="span-2">{{ editingId() ? 'Edit member' : 'New member' }}</h2>
-        @if (!editingId()) {
-          <div class="span-2">
-            <label for="applicationUserId">User account</label>
-            @if (users().length > 0) {
-              <select id="applicationUserId" formControlName="applicationUserId">
-                <option value="" disabled>Select a user…</option>
-                @for (u of users(); track u.id) {
-                  <option [value]="u.id">{{ u.fullName }} ({{ u.email }})</option>
-                }
-              </select>
-            } @else {
-              <input id="applicationUserId" formControlName="applicationUserId" placeholder="Paste the user account ID" />
-            }
-          </div>
-        }
+        <h2 class="span-2">Edit member</h2>
         <div>
           <label for="membershipNumber">Membership number</label>
           <input id="membershipNumber" formControlName="membershipNumber" maxlength="30" />
@@ -55,10 +40,12 @@ import { PagerBar } from './pager-bar';
           <button type="submit" class="primary" [disabled]="saving()">
             {{ saving() ? 'Saving…' : 'Save' }}
           </button>
-          <button type="button" class="ghost" (click)="formOpen.set(false)">Cancel</button>
+          <button type="button" class="ghost" (click)="closeForm()">Cancel</button>
         </div>
       </form>
     }
+
+    <app-membership-requests (decided)="pager.load()" />
 
     <section class="panel">
       <input
@@ -121,68 +108,57 @@ export class MembersPage {
   private readonly dialog = inject(ConfirmService);
   protected readonly canDelete = inject(AuthService).hasAnyRole('Admin');
   protected readonly pager = new Pager<Member>(this.api, 'members');
-  protected readonly users = signal<ManagedUser[]>([]);
   protected readonly formOpen = signal(false);
   protected readonly editingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    applicationUserId: [''],
     membershipNumber: ['', [Validators.required, Validators.maxLength(30)]],
     isActive: [true],
   });
 
   constructor() {
     this.pager.load();
-    this.api.list<ManagedUser>('users', 1, 100).subscribe({ next: (r) => this.users.set(r.data) });
   }
 
-  protected startCreate(): void {
-    this.editingId.set(null);
-    this.form.reset({ applicationUserId: '', membershipNumber: '', isActive: true });
-    this.form.controls.applicationUserId.addValidators(Validators.required);
-    this.form.controls.applicationUserId.updateValueAndValidity();
-    this.formOpen.set(true);
+  protected closeForm(): void {
+    this.error.set(null);
+    this.formOpen.set(false);
   }
 
   protected startEdit(m: Member): void {
+    this.error.set(null);
     this.editingId.set(m.id);
-    this.form.controls.applicationUserId.clearValidators();
-    this.form.controls.applicationUserId.updateValueAndValidity();
-    this.form.setValue({
-      applicationUserId: m.applicationUserId,
-      membershipNumber: m.membershipNumber,
-      isActive: m.isActive,
-    });
+    this.form.setValue({ membershipNumber: m.membershipNumber, isActive: m.isActive });
     this.formOpen.set(true);
   }
 
   protected save(): void {
+    const id = this.editingId();
+    if (!id) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Select a user and enter a membership number.');
+      this.error.set('Enter a membership number.');
       return;
     }
     const v = this.form.getRawValue();
-    const id = this.editingId();
     this.saving.set(true);
     this.error.set(null);
-    const request = id
-      ? this.api.update<Member>('members', id, { membershipNumber: v.membershipNumber, isActive: v.isActive })
-      : this.api.create<Member>('members', v);
-    request.subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.formOpen.set(false);
-        this.toast.success(id ? 'Member updated.' : 'Member created.');
-        this.pager.load();
-      },
-      error: (e: unknown) => {
-        this.saving.set(false);
-        this.error.set(errorMessage(e));
-      },
-    });
+    this.api
+      .update<Member>('members', id, { membershipNumber: v.membershipNumber, isActive: v.isActive })
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.formOpen.set(false);
+          this.toast.success('Member updated.');
+          this.pager.load();
+        },
+        error: (e: unknown) => {
+          this.saving.set(false);
+          this.error.set(errorMessage(e));
+        },
+      });
   }
 
   protected remove(m: Member): void {

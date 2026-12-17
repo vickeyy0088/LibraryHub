@@ -137,7 +137,7 @@ public class BorrowRequestRepositoryTests
     }
 
     [Fact]
-    public async Task CreateAsync_ShouldCreateMemberProfile_ForMemberRoleUserWithoutOne()
+    public async Task CreateAsync_ShouldFail_AndNotCreateMember_WhenUserHasNoMembership()
     {
         await _db.Users.AddAsync(new ApplicationUser { Id = "user-9", FullName = "Late", Email = "late@test.com" });
         await _db.Roles.AddAsync(new Microsoft.AspNetCore.Identity.IdentityRole { Id = "role-m", Name = "Member" });
@@ -149,8 +149,9 @@ public class BorrowRequestRepositoryTests
 
         var result = await _repository.CreateAsync("user-9", 1);
 
-        result.Success.Should().BeTrue();
-        (await _db.Members.SingleAsync()).ApplicationUserId.Should().Be("user-9");
+        result.Success.Should().BeFalse();
+        result.Message.Should().Be(ApiMessage.Loans.MemberProfileNotFound);
+        (await _db.Members.AnyAsync()).Should().BeFalse();
     }
 
     [Fact]

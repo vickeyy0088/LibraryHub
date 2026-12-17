@@ -36,6 +36,9 @@ public class UserRepository : IUserRepository
         if (user == null)
             return ApiResponse<bool>.Fail(ApiMessage.Users.NotFound);
 
+        if (await _userManager.IsInRoleAsync(user, "Admin"))
+            return ApiResponse<bool>.Fail(ApiMessage.Users.AdminRolesLocked);
+
         if (!await _roleManager.RoleExistsAsync(role))
             return ApiResponse<bool>.Fail(ApiMessage.Users.RoleNotFound);
 
@@ -67,8 +70,11 @@ public class UserRepository : IUserRepository
 
         var pageSize = Math.Min(page.PageSize, 100);
 
+        var adminIds = (await _userManager.GetUsersInRoleAsync("Admin")).Select(a => a.Id).ToList();
+
         var query = _userManager.Users
             .AsNoTracking()
+            .Where(u => !adminIds.Contains(u.Id))
             .WhereSearch(page.Search, u => u.UserName, u => u.Email, u => u.FullName)
             .OrderBy(u => u.Id)
             .Select(u => new UserResponseDto
@@ -113,6 +119,9 @@ public class UserRepository : IUserRepository
 
         if (user == null)
             return ApiResponse<bool>.Fail(ApiMessage.Users.NotFound);
+
+        if (await _userManager.IsInRoleAsync(user, "Admin"))
+            return ApiResponse<bool>.Fail(ApiMessage.Users.AdminRolesLocked);
 
         if (!await _roleManager.RoleExistsAsync(role))
             return ApiResponse<bool>.Fail(ApiMessage.Users.RoleNotFound);

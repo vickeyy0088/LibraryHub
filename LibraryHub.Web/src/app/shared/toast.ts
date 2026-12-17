@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, Injectable, inject, signal } from '@angular/core';
 
+import { MESSAGE_LIFETIME_MS } from './auto-dismiss';
+
 export type ToastKind = 'success' | 'error' | 'info';
 
 export interface Toast {
@@ -13,12 +15,14 @@ export class ToastService {
   readonly toasts = signal<Toast[]>([]);
   private nextId = 1;
 
+  private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
+
   success(text: string): void {
     this.push('success', text);
   }
 
   error(text: string): void {
-    this.push('error', text, 7000);
+    this.push('error', text);
   }
 
   info(text: string): void {
@@ -26,13 +30,25 @@ export class ToastService {
   }
 
   dismiss(id: number): void {
+    this.pause(id);
     this.toasts.update((list) => list.filter((t) => t.id !== id));
   }
 
-  private push(kind: ToastKind, text: string, ms = 4000): void {
+  /** Keeps a toast on screen while the pointer is over it. */
+  pause(id: number): void {
+    clearTimeout(this.timers.get(id));
+    this.timers.delete(id);
+  }
+
+  resume(id: number): void {
+    this.pause(id);
+    this.timers.set(id, setTimeout(() => this.dismiss(id), MESSAGE_LIFETIME_MS));
+  }
+
+  private push(kind: ToastKind, text: string): void {
     const id = this.nextId++;
     this.toasts.update((list) => [...list, { id, kind, text }]);
-    setTimeout(() => this.dismiss(id), ms);
+    this.resume(id);
   }
 }
 
@@ -42,7 +58,13 @@ export class ToastService {
   template: `
     <div class="toast-stack" aria-live="polite">
       @for (t of toast.toasts(); track t.id) {
-        <div class="toast" [class]="'toast ' + t.kind" [attr.role]="t.kind === 'error' ? 'alert' : 'status'">
+        <div
+          class="toast"
+          [class]="'toast ' + t.kind"
+          [attr.role]="t.kind === 'error' ? 'alert' : 'status'"
+          (mouseenter)="toast.pause(t.id)"
+          (mouseleave)="toast.resume(t.id)"
+        >
           <span>{{ t.text }}</span>
           <button type="button" aria-label="Dismiss" (click)="toast.dismiss(t.id)">×</button>
         </div>

@@ -59,8 +59,6 @@ public class BorrowRequestRepository(
         if (string.IsNullOrWhiteSpace(userId))
             return ApiResponse<BorrowRequestResponseDto?>.Fail(ApiMessage.Loans.UserIdMissing);
 
-        await MemberProvisioning.EnsureMemberForMemberRoleAsync(context, userId, logger);
-
         var member = await context.Members
             .Include(m => m.ApplicationUser)
             .FirstOrDefaultAsync(m => m.ApplicationUserId == userId && m.IsActive);

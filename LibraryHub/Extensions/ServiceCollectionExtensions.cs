@@ -127,6 +127,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<ILoanRepository, LoanRepository>();
         services.AddScoped<IBorrowRequestRepository, BorrowRequestRepository>();
+        services.AddScoped<IMembershipRequestRepository, MembershipRequestRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<ICacheHelper, CacheHelper>();

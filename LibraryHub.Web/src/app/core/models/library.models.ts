@@ -112,3 +112,20 @@ export interface BorrowRequest {
   processedAt: string | null;
   rejectionReason: string | null;
 }
+
+export interface AvailableUser {
+  id: string;
+  fullName: string | null;
+  email: string | null;
+}
+
+export interface MembershipRequest {
+  id: number;
+  applicationUserId: string;
+  fullName: string | null;
+  email: string | null;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  requestedAt: string;
+  processedAt: string | null;
+  rejectionReason: string | null;
+}

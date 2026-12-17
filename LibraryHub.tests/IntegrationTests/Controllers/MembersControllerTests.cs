@@ -91,7 +91,6 @@ public class MembersControllerTests : IClassFixture<CustomWebApplicationFactory>
         var client = CreateClientWithRole(null);
         var request = new MemberCreateDto
         {
-            MembershipNumber = $"MEM-{Guid.NewGuid():N}"[..20],
             ApplicationUserId = "missing-user"
         };
 
@@ -109,7 +108,6 @@ public class MembersControllerTests : IClassFixture<CustomWebApplicationFactory>
         var client = CreateClientWithRole("Member");
         var request = new MemberCreateDto
         {
-            MembershipNumber = $"MEM-{Guid.NewGuid():N}"[..20],
             ApplicationUserId = "missing-user"
         };
 
@@ -130,7 +128,6 @@ public class MembersControllerTests : IClassFixture<CustomWebApplicationFactory>
         var userId = await SeedUserAsync();
         var request = new MemberCreateDto
         {
-            MembershipNumber = $"MEM-{Guid.NewGuid():N}"[..20],
             ApplicationUserId = userId,
             IsActive = true
         };

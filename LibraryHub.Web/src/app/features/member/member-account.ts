@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { errorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { MembershipService, roleLabel } from '../../core/auth/membership.service';
 import { ToastService } from '../../shared/toast';
 import { AdminApi } from '../admin/admin-api';
 
@@ -41,14 +42,14 @@ function matches(group: AbstractControl): ValidationErrors | null {
           </div>
           <span class="roles">
             @for (r of user.roles; track r) {
-              <span class="badge info">{{ r }}</span>
+              <span class="badge info">{{ label(r) }}</span>
             }
           </span>
         </div>
         <dl class="info-grid">
           <div class="info-tile">
             <dt>Account type</dt>
-            <dd>{{ user.roles.join(', ') }}</dd>
+            <dd>{{ accountType(user.roles) }}</dd>
           </div>
           <div class="info-tile">
             <dt>Auto sign-out</dt>
@@ -102,6 +103,15 @@ export class MemberAccount {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
   private readonly toast = inject(ToastService);
+  private readonly membership = inject(MembershipService);
+
+  protected accountType(roles: string[]): string {
+    return roles.map((r) => this.label(r)).join(', ');
+  }
+
+  protected label(role: string): string {
+    return roleLabel(role, this.membership.hasMembership());
+  }
 
   protected readonly initials = computed(
     () =>

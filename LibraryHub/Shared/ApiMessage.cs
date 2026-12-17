@@ -90,7 +90,8 @@
             public const string NotFound = "Member not found.";
             public const string InvalidApplicationUserId = "The specified application user does not exist.";
             public const string InvalidMembershipNumber = "Membership number is required.";
-            public const string AlreadyMember = "This user already has a membership.";
+            public const string StaffCannotBeMember = "Admin and Librarian accounts cannot be given a membership.";
+            public const string AlreadyMember ="This user already has a membership.";
             public const string MembershipNumberExists = "Membership number already exists.";
             public const string HasLoans = "This member cannot be deleted because they have loan records.";
         }
@@ -107,8 +108,22 @@
             public const string CopiesError = "No available copies of the book to loan.";
             public const string UserIdMissing = "User authentication is required.";
             public const string AlreadyReturned = "This loan has already been returned.";
-            public const string MemberProfileNotFound = "No active member profile is linked to your account.";
+            public const string MemberProfileNotFound = "You are not a library member yet. Request a membership from your profile page.";
             public const string AlreadyBorrowed = "You already have this book on loan.";
+        }
+
+        public static class MembershipRequests
+        {
+            public const string GetAll = "Membership requests retrieved successfully.";
+            public const string Created = "Membership request sent. A librarian will review it.";
+            public const string Approved = "Membership request approved.";
+            public const string Rejected = "Membership request rejected.";
+            public const string NotFound = "Membership request not found.";
+            public const string AlreadyRequested = "You already have a pending membership request.";
+            public const string AlreadyMember = "You are already a library member.";
+            public const string NotAMemberRole = "Only registered members can request a membership.";
+            public const string AlreadyProcessed = "This membership request has already been processed.";
+            public const string ReasonTooLong = "The reason must be 300 characters or fewer.";
         }
 
         public static class BorrowRequests
@@ -136,6 +151,7 @@
         public static class Users
         {
             public const string GetAll = "Users retrieved successfully.";
+            public const string AdminRolesLocked = "Administrator roles cannot be changed.";
             public const string RoleAssigned = "Role assigned successfully.";
             public const string RoleRemoved = "Role removed successfully.";
             public const string NotFound = "User not found.";

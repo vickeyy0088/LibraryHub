@@ -2,8 +2,9 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { errorMessage } from '../../core/auth/api-error';
+import { ApiError, errorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { MembershipService } from '../../core/auth/membership.service';
 import { Loan, Member } from '../../core/models/library.models';
 import { ToastService } from '../../shared/toast';
 import { AdminApi } from '../admin/admin-api';
@@ -51,6 +52,22 @@ import { AdminApi } from '../admin/admin-api';
             </dd>
           </div>
         </dl>
+      } @else if (membership.hasMembership() === false) {
+        <div class="stack">
+          <p>You are not a library member yet (TMember). A librarian has to approve your membership before you can borrow books.</p>
+          @if (membership.request(); as r) {
+            @if (r.status === 'Pending') {
+              <p><span class="badge warn">Request pending</span> Sent {{ r.requestedAt | date: 'medium' }}. A librarian will review it soon.</p>
+            } @else if (r.status === 'Rejected') {
+              <p><span class="badge danger">Request rejected</span>@if (r.rejectionReason) { {{ r.rejectionReason }} }</p>
+            }
+          }
+          @if (membership.request()?.status !== 'Pending') {
+            <button type="button" class="primary" [disabled]="requesting()" (click)="requestMembership()">
+              {{ requesting() ? 'Sending…' : (membership.request() ? 'Request again' : 'Request membership') }}
+            </button>
+          }
+        </div>
       } @else if (!loadError()) {
         <div class="skeleton-row" role="status" aria-label="Loading"></div>
       }
@@ -85,6 +102,8 @@ import { AdminApi } from '../admin/admin-api';
 })
 export class MemberProfile {
   protected readonly auth = inject(AuthService);
+  protected readonly membership = inject(MembershipService);
+  protected readonly requesting = signal(false);
   private readonly api = inject(AdminApi);
   private readonly toast = inject(ToastService);
 
@@ -99,9 +118,11 @@ export class MemberProfile {
   });
 
   constructor() {
+    this.membership.refresh();
     this.api.getOne<Member>('members/me').subscribe({
       next: (m) => this.member.set(m),
-      error: (e: unknown) => this.loadError.set(errorMessage(e)),
+      // "No membership yet" is shown as the request panel, not as an error
+      error: (e: unknown) => (e instanceof ApiError ? undefined : this.loadError.set(errorMessage(e))),
     });
     this.api.list<Loan>('loans', 1, 100).subscribe({
       next: (r) => this.openLoans.set(r.data.filter((l) => !l.returnDate).length),
@@ -110,6 +131,21 @@ export class MemberProfile {
     this.auth.loadCurrentUser().subscribe({
       next: (u) => this.form.reset({ fullName: u.fullName }),
       error: () => undefined,
+    });
+  }
+
+  protected requestMembership(): void {
+    this.requesting.set(true);
+    this.membership.requestMembership().subscribe({
+      next: () => {
+        this.requesting.set(false);
+        this.toast.success('Membership request sent.');
+      },
+      error: (e: unknown) => {
+        this.requesting.set(false);
+        this.toast.error(errorMessage(e));
+        this.membership.refresh();
+      },
     });
   }
 

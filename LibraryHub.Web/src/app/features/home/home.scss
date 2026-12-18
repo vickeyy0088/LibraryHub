@@ -6,6 +6,8 @@
   --h-muted: #a3adc2;
   --h-accent: #f25f5c;
   --h-accent-hover: #ff7370;
+  --h-max: 1560px;
+  --h-pad: clamp(24px, 4vw, 64px);
 
   display: block;
   min-height: 100vh;
@@ -21,9 +23,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  max-width: 1200px;
+  max-width: var(--h-max);
   margin: 0 auto;
-  padding: 20px 24px;
+  padding: 20px var(--h-pad);
 }
 
 .logo {
@@ -123,9 +125,9 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
   gap: 32px;
-  max-width: 1200px;
+  max-width: var(--h-max);
   margin: 0 auto;
-  padding: 72px 24px 56px;
+  padding: 72px var(--h-pad) 56px;
 }
 
 .pill {
@@ -149,7 +151,7 @@
 
 h1 {
   margin: 0 0 24px;
-  font-size: clamp(2.3rem, 5.2vw, 4rem);
+  font-size: clamp(2.3rem, 5.2vw, 4.5rem);
   line-height: 1.08;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -187,9 +189,9 @@ h1 {
 }
 
 .section {
-  max-width: 1200px;
+  max-width: var(--h-max);
   margin: 0 auto;
-  padding: 56px 24px;
+  padding: 56px var(--h-pad);
 
   h2 {
     margin: 0 0 28px;
@@ -560,9 +562,9 @@ h1 {
 
 // ---- Closing call-to-action with bookshelf ----
 .cta-band {
-  max-width: 1200px;
+  max-width: var(--h-max);
   margin: 0 auto;
-  padding: 56px 24px 0;
+  padding: 56px var(--h-pad) 0;
   text-align: center;
 
   h2 {

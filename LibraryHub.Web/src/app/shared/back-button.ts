@@ -32,24 +32,24 @@ import { Router } from '@angular/router';
       padding: 8px 16px 8px 12px;
       font: inherit;
       font-weight: 600;
-      color: #0a0f1e;
-      background: #f3f5fa;
-      border: 1px solid #ffffff;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow);
       cursor: pointer;
       transition: transform 0.12s, background 0.12s, color 0.12s;
     }
 
     .back:hover {
       color: #fff;
-      background: #f25f5c;
-      border-color: #f25f5c;
+      background: var(--primary);
+      border-color: var(--primary);
       transform: translateX(-2px);
     }
 
     .back:focus-visible {
-      outline: 3px solid #4f7cff;
+      outline: 3px solid var(--primary-2);
       outline-offset: 2px;
     }
   `,

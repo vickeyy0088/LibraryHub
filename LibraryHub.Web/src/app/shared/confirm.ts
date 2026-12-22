@@ -75,7 +75,7 @@ export class ConfirmService {
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(5, 8, 18, 0.55);
+      background: rgba(11, 16, 32, 0.5);
       backdrop-filter: blur(4px);
       animation: fade 0.15s ease-out;
     }
@@ -89,11 +89,11 @@ export class ConfirmService {
     .dialog {
       width: 100%;
       max-width: 420px;
-      padding: 24px;
+      padding: 28px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
     }
 
     h2 {
@@ -119,7 +119,7 @@ export class ConfirmService {
       color: #fff;
       background: #d64545;
       border: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
     }
 

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { EMPTY, expand, switchMap, tap } from 'rxjs';
 import { errorMessage } from '../../core/auth/api-error';
 import { Author, Book } from '../../core/models/library.models';
 import { AdminApi } from '../admin/admin-api';
@@ -72,12 +72,34 @@ import { consoleBase } from './base-link';
 export class AuthorDetail {
   private readonly api = inject(AdminApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly base = consoleBase(this.route);
   protected readonly author = signal<Author | null>(null);
   protected readonly books = signal<Book[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+
+  /** The books API can't filter by author, so walk the catalogue page by page and keep this author's titles. */
+  private loadBooks(authorId: number): void {
+    const size = 100;
+    const maxPages = 50;
+    const found: Book[] = [];
+    this.books.set([]);
+    this.api
+      .list<Book>('books', 1, size)
+      .pipe(
+        expand((r, i) => ((i + 1) * size < r.totalCount && i + 1 < maxPages ? this.api.list<Book>('books', i + 2, size) : EMPTY)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (r) => {
+          found.push(...r.data.filter((b) => b.authorId === authorId));
+          this.books.set([...found]);
+        },
+        error: () => undefined,
+      });
+  }
 
   constructor() {
     this.route.paramMap
@@ -87,16 +109,13 @@ export class AuthorDetail {
           this.error.set(null);
         }),
         switchMap((p) => this.api.getOne<Author>(`authors/${p.get('id')}`)),
-        takeUntilDestroyed(inject(DestroyRef)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (a) => {
           this.author.set(a);
           this.loading.set(false);
-          this.api.list<Book>('books', 1, 100, a.lastName).subscribe({
-            next: (r) => this.books.set(r.data.filter((b) => b.authorId === a.id)),
-            error: () => undefined,
-          });
+          this.loadBooks(a.id);
         },
         error: (e: unknown) => {
           this.loading.set(false);

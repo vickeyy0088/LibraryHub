@@ -93,8 +93,8 @@ export class ToastService {
       background: var(--surface);
       border: 1px solid var(--border);
       border-left-width: 4px;
-      border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
       backdrop-filter: blur(10px);
       animation: slide-in 0.18s ease-out;
     }
@@ -108,7 +108,7 @@ export class ToastService {
     }
 
     .toast.info {
-      border-left-color: var(--blue);
+      border-left-color: var(--primary);
     }
 
     button {

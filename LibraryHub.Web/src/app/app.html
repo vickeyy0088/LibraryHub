@@ -1,3 +1,10 @@
+@if (authLayout()) {
+  <div class="auth-backdrop" aria-hidden="true"></div>
+  <a class="brand auth-brand" routerLink="/" aria-label="LibraryHub home">
+    <span class="brand-mark" aria-hidden="true">L</span>
+    <span>Library<span class="brand-hub">Hub</span></span>
+  </a>
+}
 <router-outlet />
 <app-toasts />
 <app-confirm-dialog />

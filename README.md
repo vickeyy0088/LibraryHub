@@ -1,6 +1,6 @@
 # LibraryHub
 
-LibraryHub is a library management REST API built with ASP.NET Core and .NET 10.
+LibraryHub is a library management system: an ASP.NET Core (.NET 10) REST API with an Angular web front end, orchestrated by .NET Aspire.
 
 The system supports:
 
@@ -11,13 +11,18 @@ The system supports:
 - Books
 - Categories
 - Members
+- Membership requests (members apply, staff approve or reject)
+- Borrow requests (members request a book, librarians approve or reject)
 - Loans and returns
+- Role-based dashboards for Admin, Librarian and Member
+- Angular web app (`LibraryHub.Web`) with light/dark theme and idle auto-logout
 - Popular book reports
 - Member activity reports
 - PostgreSQL persistence
 - Redis distributed caching
 - .NET Aspire orchestration
 - Entity Framework Core migrations
+- Soft delete, login attempt throttling and global exception handling
 - Unit/Integration tests
 
 ## Technology Stack
@@ -30,43 +35,68 @@ The system supports:
 - .NET Aspire
 - ASP.NET Core Identity
 - JWT Bearer Authentication
+- Angular 22 (standalone components, Vitest)
 - xUnit
 - FluentAssertions
+- Moq
 - OpenTelemetry
 - Docker
 
 ## Solution Structure
 
     LibraryHub/
-    ├── LibraryHub/
+    ├── LibraryHub/                 # ASP.NET Core Web API
     │   ├── Controllers/
     │   ├── Data/
     │   ├── DTOs/
     │   ├── Extensions/
+    │   ├── Filters/
     │   ├── Helpers/
     │   ├── Interfaces/
     │   ├── Models/
     │   ├── Services/
     │   ├── Shared/
     │   ├── Program.cs
-    │   ├── appsettings.json
-    │   └── LibraryHub.csproj
+    │   └── appsettings.json
     │
-    ├── LibraryHub_Aspire/
-    │   ├── AppHost.cs
-    │   └── LibraryHub_Aspire.csproj
+    ├── LibraryHub.Web/             # Angular front end
+    │   ├── src/app/core/           # auth, guards, interceptor, models
+    │   ├── src/app/features/       # admin, auth, borrow, dashboard, detail, home, member, membership
+    │   ├── src/app/shared/         # toast, confirm, theme, health helpers
+    │   └── proxy.conf.js           # proxies /api to the API
     │
-    ├── Migration_Services/
-    │   └── Migration_Services.csproj
-    │
-    ├── IntegrationTest/
-    │   ├── Controllers/
-    │   ├── CustomWebApplicationFactory.cs
-    │   └── IntegrationTests.csproj
-    │
-    ├── UnitTests/
+    ├── LibraryHub_Aspire/          # Aspire AppHost
+    ├── Migration_Services/         # applies EF migrations and seeds roles/admin
     ├── ServiceDefaults/
+    ├── LibraryHub.tests/
+    │   ├── UnitTests/
+    │   └── IntegrationTests/
+    ├── Web-Images/                 # UI screenshots
     └── LibraryHub.slnx
+
+## Web Application
+
+The Angular app lives in `LibraryHub.Web` and talks to the API through the `/api` proxy.
+
+| Area | Route | Role |
+|---|---|---|
+| Home, Login, Register | `/`, `/login`, `/register` | Public |
+| Member portal (books, profile, loans, account) | `/member/*` | Member |
+| Librarian console (dashboard, borrow requests, books, authors, categories, members, loans, reports) | `/librarian/*` | Librarian |
+| Admin console (dashboard, users and roles, system health, plus the shared staff pages) | `/admin/*` | Admin |
+
+`/dashboard` redirects to the console for the signed-in role. Users are signed out automatically after 20 minutes of inactivity.
+
+Run it on its own (the API must be running; defaults to `https://localhost:7137`):
+
+    cd LibraryHub.Web
+    npm install
+    npm start
+
+Run the web tests:
+
+    npm test
+
 
 ## Requirements
 
@@ -76,6 +106,7 @@ Install the following tools:
 - Docker Desktop
 - PostgreSQL, if running without Aspire
 - Redis, if running without Aspire
+- Node.js and npm, for the Angular app
 - Visual Studio 2026 or another .NET-compatible IDE
 
 Verify the installed .NET SDK:
@@ -172,8 +203,9 @@ The AppHost starts:
 - pgAdmin
 - Redis
 - RedisInsight
-- Database migration service
+- Database migration service (also seeds roles and the admin user)
 - LibraryHub API
+- Angular web app (`libraryhub-web`, http://localhost:4200)
 
 Run the Aspire host:
 
@@ -188,6 +220,7 @@ Aspire automatically:
 3. Starts Redis.
 4. Runs the migration service.
 5. Starts the API after dependencies are ready.
+6. Starts the Angular app on port 4200 once the API is up.
 
 The Aspire dashboard URL will be shown in the terminal or Visual Studio output window.
 
@@ -204,6 +237,14 @@ Make sure the following configuration values are available:
     Jwt:Key
     Jwt:Issuer
     Jwt:Audience
+
+The Angular app is then started separately with `npm start` in `LibraryHub.Web`.
+
+## Admin Seed
+
+The migration service creates the `Admin`, `Librarian` and `Member` roles and an initial admin user. The admin password is read from the `AdminSeed:Password` setting (use User Secrets or an environment variable; do not commit it):
+
+    dotnet user-secrets --project Migration_Services/Migration_Services.csproj set "AdminSeed:Password" "your-strong-password"
 
 ## Database Migrations
 
@@ -239,18 +280,18 @@ Run all tests:
 
 Run integration tests:
 
-    dotnet test IntegrationTest/IntegrationTests.csproj
+    dotnet test LibraryHub.tests/LibraryHub.Tests.csproj --filter "FullyQualifiedName~IntegrationTests"
 
 Run unit tests:
 
-    dotnet test UnitTests/UnitTests.csproj
+    dotnet test LibraryHub.tests/LibraryHub.Tests.csproj --filter "FullyQualifiedName~UnitTests"
 
 The integration tests use:
 
 - An in-memory Entity Framework database
 - A custom authentication handler
 - Test authentication roles
-- `CustomWebApplicationFactory`
+- `CustomWebApplicationFactory` and `TestAuthHandler`
 
 ## Authentication
 
@@ -292,15 +333,19 @@ The application uses the following roles:
 | Create categories | No | Yes | Yes |
 | Update categories | No | Yes | Yes |
 | Delete categories | No | No | Yes |
-| View members | No | Yes | Yes |
+| View members | Own profile only | Yes | Yes |
 | Create members | No | Yes | Yes |
 | Update members | No | Yes | Yes |
 | Delete members | No | No | Yes |
-| View loans | Yes | Yes | Yes |
+| View loans | Own only | All | All |
 | Create loans | No | Yes | Yes |
 | Return loans | No | Yes | Yes |
 | View reports | No | Yes | Yes |
 | Manage users | No | No | Yes |
+| Request membership | Yes | No | No |
+| Approve/reject membership requests | No | Yes | Yes |
+| Request to borrow a book | Yes | No | No |
+| Approve/reject borrow requests | No | Yes | No |
 
 ## API Base URL
 
@@ -349,9 +394,8 @@ PowerShell:
 Allowed registration roles are:
 
     Member
-    Admin
 
-A Librarian account may need to be assigned through the user-management functionality.
+Public registration only creates `Member` accounts. `Librarian` (and additional `Admin`) roles are assigned by an Admin through user management.
 
 ## Login
 
@@ -412,6 +456,18 @@ Request:
 
     {
       "refreshToken": "YOUR_REFRESH_TOKEN"
+    }
+
+## Update Profile
+
+Requires authentication.
+
+    PUT /api/auth/me
+
+Request:
+
+    {
+      "fullName": "John Smith"
     }
 
 ## Change Password
@@ -484,7 +540,7 @@ Requires `Admin`.
 
 # Book Endpoints
 
-Book GET endpoints are public.
+Book GET endpoints are public. Deleted records use soft delete.
 
 ## Get Books
 
@@ -596,6 +652,18 @@ Requires `Librarian` or `Admin`.
 
     GET /api/members?pageNumber=1&pageSize=10
 
+## Get Current Member
+
+Requires authentication.
+
+    GET /api/members/me
+
+## Get Available Users
+
+Requires `Librarian` or `Admin`. Lists application users who are not yet members.
+
+    GET /api/members/available-users
+
 ## Get Member by ID
 
 Requires authentication.
@@ -684,6 +752,77 @@ Example:
 Requires `Librarian` or `Admin`.
 
     GET /api/loans/overdue
+
+# Membership Request Endpoints
+
+## Get Membership Requests
+
+Requires authentication (`Member`, `Librarian` or `Admin`).
+
+    GET /api/membershiprequests
+
+## Create Membership Request
+
+Requires `Member`.
+
+    POST /api/membershiprequests
+
+## Approve / Reject
+
+Requires `Librarian` or `Admin`.
+
+    PUT /api/membershiprequests/{id}/approve
+    PUT /api/membershiprequests/{id}/reject
+
+Reject request:
+
+    {
+      "reason": "Incomplete details."
+    }
+
+# Borrow Request Endpoints
+
+## Get Borrow Requests
+
+Requires `Librarian` or `Member`.
+
+    GET /api/borrowrequests
+
+## Request a Book
+
+Requires `Member`.
+
+    POST /api/borrowrequests/{bookId}
+
+## Approve / Reject
+
+Requires `Librarian`.
+
+    PUT /api/borrowrequests/{id}/approve
+    PUT /api/borrowrequests/{id}/reject
+
+Approve request (optional due date):
+
+    {
+      "dueDate": "2026-12-31T00:00:00Z"
+    }
+
+Reject request:
+
+    {
+      "reason": "Book unavailable."
+    }
+
+# Dashboard Endpoints
+
+    GET /api/admin/dashboard        (Admin)
+    GET /api/librarian/dashboard    (Librarian)
+
+# System Endpoint
+
+    GET /api/system/health
+
+Public. Reports whether the API can connect to the database.
 
 # Report Endpoints
 
@@ -781,16 +920,9 @@ Cached entries use expiration settings and are automatically removed by Redis wh
 
 Individual cache entries can also be explicitly removed after update or delete operations.
 
-# Rate Limiting
+# Login Throttling
 
-Registration and login endpoints use the configured rate-limiting policy.
-
-The following endpoints are rate limited:
-
-    POST /api/auth/register
-    POST /api/auth/login
-
-If the request limit is exceeded, the API returns:
+Failed logins are throttled per account by `LoginAttemptTracker`. After 5 failed attempts within a 15-minute window, further attempts are rejected until the window ends. A successful login clears the count. Throttled requests return:
 
     429 Too Many Requests
 
@@ -863,6 +995,7 @@ Examples:
 - Member attempting to create a book
 - Librarian attempting to delete a book
 - Librarian attempting to manage users
+- Admin attempting to approve a borrow request (librarian only)
 
 # Development Workflow
 
@@ -877,6 +1010,10 @@ Build the solution:
 Run tests:
 
     dotnet test
+
+Run the Angular app:
+
+    cd LibraryHub.Web && npm start
 
 Run the Aspire application:
 

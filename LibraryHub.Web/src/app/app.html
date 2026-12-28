@@ -1,7 +1,43 @@
 @if (authLayout()) {
-  <div class="auth-backdrop" aria-hidden="true"></div>
+  <div class="auth-backdrop" aria-hidden="true">
+    <div class="shelves"></div>
+    <div class="lamp"></div>
+    <div class="intro">
+      <svg class="open-book" viewBox="0 0 640 300">
+        <defs>
+          <radialGradient id="auth-glow">
+            <stop offset="0" stop-color="#ffe2b8" />
+            <stop offset="1" stop-color="#ffe2b8" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="320" cy="150" rx="260" ry="60" fill="none" stroke="#fff" stroke-width="3" />
+        <path d="M40 252Q180 222 320 262Q460 222 600 252L590 266Q455 240 320 280Q185 240 50 266Z" fill="#3d2a6e" />
+        <path d="M60 246C130 170 220 130 320 250C230 222 140 222 60 246Z" fill="#fff" />
+        <path d="M580 246C510 170 420 130 320 250C410 222 500 222 580 246Z" fill="#f3efff" />
+        <path d="M92 234C160 180 236 168 320 250M548 234C480 180 404 168 320 250M126 224C190 188 250 190 320 250M514 224C450 188 390 190 320 250" fill="none" stroke="#c9bdf2" stroke-width="2" />
+        <circle cx="320" cy="215" r="90" fill="url(#auth-glow)" />
+        <g fill="none" stroke="#6a55f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M210 70q18-8 32 2 14-10 32-2v40q-18-8-32 2-14-10-32-2zM242 72v40" />
+          <circle cx="330" cy="78" r="17" />
+          <path d="m342 90 16 17" />
+          <path d="M402 62l32-18 32 18zM408 70v36M424 70v36M444 70v36M460 70v36M400 112h68" />
+          <path d="M170 40v18M161 49h18M290 18v16M282 26h16M500 120v14M493 127h14" />
+        </g>
+      </svg>
+      <p class="headline">Your campus library,<br /><span>reimagined.</span></p>
+      <p class="blurb">Discover, borrow and manage your books effortlessly with LibraryHub.</p>
+      <ul>
+        <li><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/></svg></i>Browse<br />Catalogue</li>
+        <li><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></i>Track<br />Loans</li>
+        <li><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Request<br />Books</li>
+      </ul>
+    </div>
+    <svg class="swell" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 20C220 130 520 110 760 100S1220 60 1440 90V120H0Z" />
+    </svg>
+  </div>
   <a class="brand auth-brand" routerLink="/" aria-label="LibraryHub home">
-    <span class="brand-mark" aria-hidden="true">L</span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5zM12 6v14"/></svg></span>
     <span>Library<span class="brand-hub">Hub</span></span>
   </a>
 }

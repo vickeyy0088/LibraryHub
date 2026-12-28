@@ -6,7 +6,7 @@
     </a>
 
     <nav class="links" aria-label="Primary">
-      <a routerLink="/">Home</a>
+      <a class="current" routerLink="/">Home</a>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#roles">Who it's for</a>
@@ -17,50 +17,69 @@
         <a class="btn btn-solid" [routerLink]="dashboardUrl()">Go to dashboard</a>
       } @else {
         <a class="btn btn-link" routerLink="/login">Login</a>
-        <a class="btn btn-solid" routerLink="/register">Sign up</a>
+        <a class="btn btn-solid" routerLink="/register">Sign up<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       }
     </div>
   </header>
 
   <main>
     <section class="hero">
+      <div class="backdrop" aria-hidden="true">
+        <span class="corner"></span>
+        <span class="bookcase"></span>
+        <span class="lamp"></span>
+        <svg class="plant" viewBox="0 0 120 190">
+          <path class="leaf" d="M60 118C20 108 8 76 12 58c26 4 46 24 48 60zM60 118c38-8 52-38 48-62-28 6-46 28-48 62zM60 116C38 84 42 40 62 12c20 30 22 72-2 104zM60 120C36 116 18 104 10 92c22-4 42 8 50 28zM60 120c22-2 42-14 50-30-22-2-42 8-50 30z"/>
+          <path class="pot" d="M30 120h60l-8 60q-2 8-10 8H48q-8 0-10-8z"/>
+        </svg>
+        <svg class="wave" viewBox="0 0 1440 160" preserveAspectRatio="none">
+          <path class="wave-back" d="M0 40C180 170 420 150 660 135S1180 20 1440 55V160H0z"/>
+          <path class="wave-front" d="M0 80C200 190 500 150 760 148S1220 60 1440 90V160H0z"/>
+        </svg>
+      </div>
+
       <div class="hero-copy">
         <p class="pill"><span class="dot" aria-hidden="true"></span>Library management, made simple</p>
-        <h1>Your Library, <span class="accent">Organised</span><br />Borrow Smarter</h1>
+        <h1>Your Library,<br /><span class="accent">Organised</span><br />Borrow Smarter</h1>
         <p class="lead">
-          Browse the catalogue, request books in a click and track every loan.<br />
+          Browse the catalogue, request books in a click and track every loan.
           Librarians approve requests and manage returns from one dashboard.
         </p>
 
         <div class="cta">
           @if (auth.isAuthenticated()) {
-            <a class="btn btn-solid btn-lg" [routerLink]="dashboardUrl()">Open my dashboard</a>
+            <a class="btn btn-solid btn-lg" [routerLink]="dashboardUrl()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/></svg>Open my dashboard<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           } @else {
-            <a class="btn btn-solid btn-lg" routerLink="/register">Create free account</a>
-            <a class="btn btn-ghost btn-lg" routerLink="/login">Sign in</a>
+            <a class="btn btn-solid btn-lg" routerLink="/register"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/></svg>Create free account<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost btn-lg" routerLink="/login"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg>Sign in</a>
           }
         </div>
 
         <ul class="stats" aria-label="Highlights">
-          <li><strong>14-day</strong> Loans</li>
-          <li><strong>One-click</strong> Approval</li>
-          <li><strong>Live</strong> Availability</li>
+          <li><span class="stat-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/></svg></span><span><strong>14-day</strong>Loans</span></li>
+          <li><span class="stat-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><strong>One-click</strong>Approval</span></li>
+          <li><span class="stat-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-7M12 20V5M18 20v-11"/></svg></span><span><strong>Live</strong>Availability</span></li>
+          <li><span class="stat-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Secure &amp; Reliable</strong></span></li>
         </ul>
       </div>
+
       <div class="hero-art">
-        <div class="art-stage" role="img" aria-label="Illustration of colourful books floating above a library dashboard, with a request approved notice and a due date reminder">
-          <div class="art-panel"></div>
-          <span class="art-orb orb-a" aria-hidden="true"></span>
-          <span class="art-orb orb-b" aria-hidden="true"></span>
-          <div class="cover cover-a float" aria-hidden="true"><b>The Midnight Library</b><span>Matt Haig</span></div>
-          <div class="cover cover-b float" aria-hidden="true"><b>Atomic Habits</b><span>James Clear</span></div>
-          <div class="cover cover-c float" aria-hidden="true"><b>Dune</b><span>Frank Herbert</span></div>
+        <div class="art-stage" role="img" aria-label="Three books standing on a glowing platform, with a request approved notice and a due date reminder">
+          <span class="arch" aria-hidden="true"></span>
+          <svg class="trail" viewBox="0 0 220 180" aria-hidden="true">
+            <path class="trail-line" d="M125 170C40 150-5 105 12 70S90 45 158 26"/>
+            <path class="plane" d="M148 18 216 0l-34 48-9-20zM173 28l43-28-52 22z"/>
+          </svg>
+          <span class="podium" aria-hidden="true"></span>
+          <div class="cover cover-a float" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14a5 5 0 0 1 10 0M12 4v2M5 7l1.500 1.500M19 7l-1.500 1.500M3 17h18M6 20h12"/></svg><b>The Midnight Library</b><span>Matt Haig</span></div>
+          <div class="cover cover-b float" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/></svg><b>Atomic Habits</b><span>James Clear</span></div>
+          <div class="cover cover-c float" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 16l-3-3M12 14l3-3"/><path d="M12 3a4 4 0 0 0-4 3 4 4 0 0 0-2 7h12a4 4 0 0 0-2-7 4 4 0 0 0-4-3z"/></svg><b>Dune</b><span>Frank Herbert</span></div>
           <div class="float-card card-ok float" aria-hidden="true">
-            <span class="fc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+            <span class="fc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
             <span class="fc-text"><strong>Request approved</strong><small>Pick up at Desk 2 · today</small></span>
           </div>
           <div class="float-card card-due float" aria-hidden="true">
-            <span class="fc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="fc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <span class="fc-text"><strong>Due in 3 days</strong><small>Sapiens · renew now</small></span>
           </div>
         </div>

@@ -8,7 +8,7 @@ import { dashboardUrlFor } from '../../core/auth/role-home';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
-  styleUrl: './home.scss',
+  styleUrls: ['./home.scss', './home-hero.scss'],
 })
 export class Home {
   protected readonly auth = inject(AuthService);

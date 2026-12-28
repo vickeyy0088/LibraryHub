@@ -22,7 +22,7 @@ import { BackButton } from '../../../shared/back-button';
         <span>Library<span class="brand-hub">Hub</span></span>
       </a>
       <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <span class="eyebrow">Welcome back</span>
+        <span class="eyebrow">Welcome back <span aria-hidden="true">👋</span></span>
         <h1>Sign in</h1>
         <p class="muted">Welcome back to LibraryHub.</p>
 
@@ -33,26 +33,35 @@ import { BackButton } from '../../../shared/back-button';
           <p class="alert error" role="alert">{{ error() }}</p>
         }
 
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="email" />
+        <label class="sr-only" for="email">Email address</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>
+          <input id="email" placeholder="Email address" type="email" formControlName="email" autocomplete="email" />
+        </div>
         @if (showError('email')) {
           <small class="field-error">Enter a valid email address.</small>
         }
 
-        <label for="password">Password</label>
-        <input
-          id="password"
+        <label class="sr-only" for="password">Password</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input
+          id="password" placeholder="Password"
           type="password"
           formControlName="password"
           autocomplete="current-password"
         />
+        </div>
         @if (showError('password')) {
           <small class="field-error">Password is required.</small>
         }
 
         <button type="submit" class="primary" [disabled]="submitting()">
           {{ submitting() ? 'Signing in…' : 'Sign in' }}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
+
+        <p class="divider" aria-hidden="true">or</p>
 
         <p class="muted center">
           New here? <a routerLink="/register">Create an account</a>

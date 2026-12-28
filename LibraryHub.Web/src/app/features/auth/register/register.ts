@@ -44,40 +44,55 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
           <p class="alert error" role="alert">{{ error() }}</p>
         }
 
-        <label for="fullName">Full name</label>
-        <input id="fullName" type="text" formControlName="fullName" autocomplete="name" />
+        <label class="sr-only" for="fullName">Full name</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg>
+          <input id="fullName" placeholder="Full name" type="text" formControlName="fullName" autocomplete="name" />
+        </div>
         @if (showError('fullName')) {
           <small class="field-error">Enter your name (up to 100 characters).</small>
         }
 
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="email" />
+        <label class="sr-only" for="email">Email address</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>
+          <input id="email" placeholder="Email address" type="email" formControlName="email" autocomplete="email" />
+        </div>
         @if (showError('email')) {
           <small class="field-error">Enter a valid email address.</small>
         }
 
-        <label for="password">Password</label>
-        <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+        <label class="sr-only" for="password">Password</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input id="password" placeholder="Password" type="password" formControlName="password" autocomplete="new-password" />
+        </div>
         @if (showError('password')) {
           <small class="field-error">
             At least 8 characters with an uppercase letter, lowercase letter, number and symbol.
           </small>
         }
 
-        <label for="confirmPassword">Confirm password</label>
-        <input
-          id="confirmPassword"
+        <label class="sr-only" for="confirmPassword">Confirm password</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input
+          id="confirmPassword" placeholder="Confirm password"
           type="password"
           formControlName="confirmPassword"
           autocomplete="new-password"
         />
+        </div>
         @if (form.hasError('mismatch') && form.controls.confirmPassword.touched) {
           <small class="field-error">Passwords do not match.</small>
         }
 
         <button type="submit" class="primary" [disabled]="submitting()">
           {{ submitting() ? 'Creating account…' : 'Create account' }}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
+
+        <p class="divider" aria-hidden="true">or</p>
 
         <p class="muted center">Already registered? <a routerLink="/login">Sign in</a></p>
       </form>

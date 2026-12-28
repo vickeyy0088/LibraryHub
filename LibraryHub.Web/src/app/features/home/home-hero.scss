@@ -1,0 +1,452 @@
+// Navigation and hero. Colours come from the --h-* theme variables in home.scss.
+.nav {
+  position: relative;
+  z-index: 2;
+}
+
+.links a.current {
+  position: relative;
+  color: var(--h-text);
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 2px;
+    background: var(--h-accent-2);
+    border-radius: 2px;
+  }
+}
+
+// The hero slides up under the navigation so one backdrop covers both
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  min-height: min(100vh, 1000px);
+  margin-top: -100px;
+  padding: 104px var(--h-pad) clamp(70px, 8vw, 130px);
+  isolation: isolate;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 55% at 70% 48%, var(--h-glow-1), transparent 75%),
+    radial-gradient(50% 60% at 100% 20%, var(--h-glow-1), transparent 70%);
+
+  > * {
+    position: absolute;
+  }
+}
+
+:host-context([data-theme='dark']) .backdrop {
+  background-color: #090a2a;
+}
+
+.corner {
+  top: -90px;
+  left: -120px;
+  width: 260px;
+  height: 260px;
+  background: linear-gradient(150deg, var(--h-accent), transparent 85%);
+  border-radius: 42% 58% 60% 40%;
+  opacity: 0.55;
+}
+
+// Shelves of books drawn with gradients, fading out towards the text
+.bookcase {
+  top: 0;
+  right: 0;
+  bottom: 22%;
+  width: 20%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 82px, rgba(20, 10, 50, 0.85) 82px 92px),
+    repeating-linear-gradient(90deg,
+      #6d4bb8 0 9px, #2c1f66 9px 11px, #9a5f8f 11px 23px, #2c1f66 23px 25px,
+      #4b3fa8 25px 32px, #b0795f 32px 41px, #2c1f66 41px 44px, #5a4bc4 44px 58px);
+  mask-image: linear-gradient(90deg, transparent, #000 75%);
+  opacity: 0.5;
+}
+
+.lamp {
+  top: 20%;
+  right: 13%;
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle, #ffd59a 0 6%, rgba(255, 190, 120, 0.45) 18%, transparent 68%);
+}
+
+.plant {
+  right: 2.5%;
+  bottom: 20%;
+  width: clamp(70px, 7vw, 130px);
+
+  .leaf {
+    fill: #1f7a63;
+  }
+
+  .pot {
+    fill: #8b7fe8;
+  }
+}
+
+.wave {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(70px, 11vw, 170px);
+
+  .wave-back {
+    fill: var(--h-accent);
+    opacity: 0.35;
+  }
+
+  .wave-front {
+    fill: var(--h-accent-2);
+    opacity: 0.55;
+  }
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 2.2vh, 24px);
+
+  > * {
+    animation: rise 0.7s ease-out backwards;
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 18px 9px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--h-surface) 70%, transparent);
+  border: 1px solid var(--h-border);
+  border-radius: 999px;
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    background: #14d68f;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #14d68f;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, min(5vw, 9.5vh), 6rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+
+  .accent {
+    background: linear-gradient(90deg, var(--h-accent), #c77dff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.lead {
+  max-width: 660px;
+  margin: 0;
+  color: var(--h-muted);
+  font-size: clamp(1rem, 1.25vw, 1.35rem);
+  line-height: 1.6;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  .btn-lg {
+    gap: 14px;
+    padding: 16px 30px;
+    border-radius: 999px;
+  }
+}
+
+.stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  row-gap: 14px;
+  margin: 4px 0 0;
+  padding: 14px 6px;
+  list-style: none;
+  background: color-mix(in srgb, var(--h-surface) 65%, transparent);
+  border: 1px solid var(--h-border);
+  border-radius: 32px;
+  backdrop-filter: blur(10px);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 clamp(10px, 0.9vw, 20px);
+    color: var(--h-muted);
+    font-size: 0.9rem;
+
+    + li {
+      border-left: 1px solid var(--h-border);
+    }
+  }
+
+  strong {
+    display: block;
+    color: var(--h-text);
+    font-size: 1rem;
+  }
+}
+
+.stat-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--h-accent), var(--h-accent-2));
+  border-radius: 50%;
+}
+
+// ---- Hero art: books on a glowing platform ----
+.hero-art {
+  width: 100%;
+  animation: rise 0.9s 0.2s ease-out backwards;
+}
+
+.art-stage {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  aspect-ratio: 1.2;
+  container-type: inline-size;
+
+  > * {
+    position: absolute;
+  }
+}
+
+.arch {
+  inset: 12% 6% 16% 8%;
+  border-top: 3px solid var(--h-accent-2);
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -20px 60px -10px var(--h-glow-1);
+  opacity: 0.6;
+}
+
+.trail {
+  top: 4%;
+  left: 0;
+  width: 27cqw;
+  overflow: visible;
+
+  .trail-line {
+    fill: none;
+    stroke: var(--h-accent-2);
+    stroke-width: 1.6;
+    stroke-dasharray: 7 7;
+  }
+
+  .plane {
+    fill: #c9c0ff;
+  }
+}
+
+.podium {
+  bottom: 8%;
+  left: 9%;
+  width: 82%;
+  height: 17%;
+  background: linear-gradient(#4a3bb5, #1b1550);
+  border-radius: 50%;
+  box-shadow: 0 6px 0 var(--h-accent-2), 0 14px 50px var(--h-accent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -22%;
+    left: 14%;
+    width: 72%;
+    height: 72%;
+    background: linear-gradient(#5b49d6, #2a2080);
+    border-radius: 50%;
+    box-shadow: 0 5px 0 #b3a8ff;
+  }
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.8cqw;
+  aspect-ratio: 0.7;
+  padding: 3cqw 3cqw 4cqw 3.6cqw;
+  color: #fff;
+  border-left: 1.1cqw solid rgba(255, 255, 255, 0.3);
+  border-radius: 1.6cqw;
+  box-shadow: 0 2.4cqw 4.4cqw rgba(5, 5, 30, 0.45);
+
+  svg {
+    width: 9cqw;
+    height: 9cqw;
+    margin: auto auto;
+    opacity: 0.7;
+  }
+
+  b {
+    font-size: clamp(0.75rem, 2.9cqw, 1.6rem);
+    line-height: 1.12;
+  }
+
+  span {
+    font-size: clamp(0.62rem, 1.9cqw, 1rem);
+    opacity: 0.85;
+  }
+}
+
+.cover-a {
+  --r: -8deg;
+  bottom: 24%;
+  left: 14%;
+  width: 24cqw;
+  background: linear-gradient(150deg, #f08c0a, #ffb840);
+}
+
+.cover-b {
+  --r: 0deg;
+  bottom: 23%;
+  left: 37%;
+  z-index: 1;
+  width: 29cqw;
+  background: linear-gradient(150deg, #12c7b5, #0b8f86);
+  animation-delay: -1.6s;
+}
+
+.cover-c {
+  --r: 9deg;
+  right: 10%;
+  bottom: 20%;
+  width: 24cqw;
+  background: linear-gradient(150deg, #2a46b8, #15246b);
+  animation-delay: -3.2s;
+}
+
+.float-card {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  padding: 2cqw 3cqw 2cqw 2cqw;
+  color: #0b1020;
+  background: #fff;
+  border-radius: 2.4cqw;
+  box-shadow: 0 1.4cqw 4cqw rgba(5, 5, 30, 0.3);
+
+  .fc-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: clamp(30px, 6cqw, 46px);
+    height: clamp(30px, 6cqw, 46px);
+    border-radius: 50%;
+  }
+
+  .fc-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  strong {
+    font-size: clamp(0.72rem, 2.2cqw, 1.05rem);
+    white-space: nowrap;
+  }
+
+  small {
+    color: #6b7390;
+    font-size: clamp(0.62rem, 1.7cqw, 0.85rem);
+    white-space: nowrap;
+  }
+}
+
+.card-ok {
+  bottom: 14%;
+  left: 0;
+  animation-delay: -0.8s;
+
+  .fc-icon {
+    color: #fff;
+    background: #16b866;
+  }
+}
+
+.card-due {
+  right: 0;
+  bottom: 5%;
+  animation-delay: -2.4s;
+
+  .fc-icon {
+    color: #fff;
+    background: #f5a623;
+  }
+}
+
+.float {
+  animation: float 6.5s ease-in-out infinite;
+}
+
+.cover.float {
+  transform: rotate(var(--r));
+}
+
+.hero-art.offscreen .float {
+  animation-play-state: paused;
+}
+
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bookcase,
+  .lamp,
+  .plant {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    margin-top: -72px;
+    padding-top: 96px;
+  }
+
+  .cta .btn-lg {
+    flex: 1 1 auto;
+  }
+
+  .stats li {
+    flex: 1 1 50%;
+    padding: 0 14px;
+    border-left: 0 !important;
+  }
+}

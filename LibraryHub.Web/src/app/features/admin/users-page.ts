@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { errorMessage } from '../../core/auth/api-error';
+import { AuthService } from '../../core/auth/auth.service';
 import { roleLabel } from '../../core/auth/membership.service';
 import { ManagedUser, Member } from '../../core/models/library.models';
 import { ConfirmService } from '../../shared/confirm';
@@ -64,7 +65,7 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
                       type="button"
                       class="chip"
                       [class.on]="u.roles.includes(r)"
-                      [disabled]="busy() === u.id + r"
+                      [disabled]="isLocked(u, r) || busy() === u.id + r"
                       (click)="toggle(u, r)"
                       [attr.aria-pressed]="u.roles.includes(r)"
                     >
@@ -87,6 +88,7 @@ const ROLES = ['Admin', 'Librarian', 'Member'] as const;
 })
 export class UsersPage {
   private readonly api = inject(AdminApi);
+  private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(ConfirmService);
   protected readonly pager = new Pager<ManagedUser>(this.api, 'users');
@@ -105,6 +107,12 @@ export class UsersPage {
 
   protected label(userId: string, role: string): string {
     return roleLabel(role, this.memberIds()?.has(userId) ?? null);
+  }
+
+  // Only the library administrator is sent other admins, so their Admin chip is the one that can be switched off
+  protected isLocked(user: ManagedUser, role: string): boolean {
+    if (!user.roles.includes('Admin')) return false;
+    return role !== 'Admin' || user.email === this.auth.user()?.email;
   }
 
   protected toggle(user: ManagedUser, role: string): void {

@@ -21,6 +21,12 @@ public class UserRepository : IUserRepository
         _roleManager = roleManager;
     }
 
+    private static bool IsLibraryAdministrator(ApplicationUser? user) =>
+        string.Equals(user?.Email, LibraryAdministrator.Email, StringComparison.OrdinalIgnoreCase);
+
+    private async Task<bool> IsLibraryAdministratorAsync(string? userId) =>
+        userId is not null && IsLibraryAdministrator(await _userManager.FindByIdAsync(userId));
+
     public async Task<ApiResponse<bool>> AssignRoleAsync(string userId, string role)
     {
         if (string.IsNullOrWhiteSpace(userId))
@@ -62,7 +68,7 @@ public class UserRepository : IUserRepository
     }
 
 
-    public async Task<ApiResponse<PaginationResponseDto<UserResponseDto>>> GetAllAsync(PaginationParams page)
+    public async Task<ApiResponse<PaginationResponseDto<UserResponseDto>>> GetAllAsync(PaginationParams page, string? currentUserId)
     {
         if (page.PageNumber < 1 || page.PageSize < 1)
             return ApiResponse<PaginationResponseDto<UserResponseDto>>
@@ -70,11 +76,13 @@ public class UserRepository : IUserRepository
 
         var pageSize = Math.Min(page.PageSize, 100);
 
-        var adminIds = (await _userManager.GetUsersInRoleAsync("Admin")).Select(a => a.Id).ToList();
+        List<string> hiddenIds = await IsLibraryAdministratorAsync(currentUserId)
+            ? []
+            : (await _userManager.GetUsersInRoleAsync("Admin")).Select(a => a.Id).ToList();
 
         var query = _userManager.Users
             .AsNoTracking()
-            .Where(u => !adminIds.Contains(u.Id))
+            .Where(u => !hiddenIds.Contains(u.Id))
             .WhereSearch(page.Search, u => u.UserName, u => u.Email, u => u.FullName)
             .OrderBy(u => u.Id)
             .Select(u => new UserResponseDto
@@ -105,7 +113,7 @@ public class UserRepository : IUserRepository
             .Ok(ApiMessage.Users.GetAll, paginatedResult);
     }
 
-    public async Task<ApiResponse<bool>> RemoveRoleAsync(string userId, string role)
+    public async Task<ApiResponse<bool>> RemoveRoleAsync(string userId, string role, string? currentUserId)
     {
         if (string.IsNullOrWhiteSpace(userId))
             return ApiResponse<bool>.Fail(ApiMessage.Common.InvalidId);
@@ -121,7 +129,15 @@ public class UserRepository : IUserRepository
             return ApiResponse<bool>.Fail(ApiMessage.Users.NotFound);
 
         if (await _userManager.IsInRoleAsync(user, "Admin"))
-            return ApiResponse<bool>.Fail(ApiMessage.Users.AdminRolesLocked);
+        {
+            // Only the library administrator may demote another admin; every other admin role stays locked
+            var demotesAnotherAdmin = string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase)
+                && !IsLibraryAdministrator(user)
+                && await IsLibraryAdministratorAsync(currentUserId);
+
+            if (!demotesAnotherAdmin)
+                return ApiResponse<bool>.Fail(ApiMessage.Users.AdminRolesLocked);
+        }
 
         if (!await _roleManager.RoleExistsAsync(role))
             return ApiResponse<bool>.Fail(ApiMessage.Users.RoleNotFound);

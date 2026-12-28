@@ -79,14 +79,14 @@ export class Login {
     const control = this.form.controls[name];
     return control.invalid && (control.touched || control.dirty);
   }
-
+ 
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
-    this.submitting.set(true);
+    this.submitting.set(true); 
     this.error.set(null);
 
     this.auth.login(this.form.getRawValue()).subscribe({

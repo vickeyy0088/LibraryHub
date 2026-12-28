@@ -107,6 +107,69 @@ public class UsersControllerTests : IClassFixture<CustomWebApplicationFactory>
         body!.Success.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData("vickey@gmail.com", true)]
+    [InlineData("other.admin@libraryhub.com", false)]
+    public async Task GetAll_ShouldShowAdminAccounts_OnlyToTheLibraryAdministrator(string callerEmail, bool seesAdmins)
+    {
+        // Arrange
+        await EnsureRoleAsync("Admin");
+        var callerId = await EnsureAdminAsync(callerEmail);
+        var otherAdminId = await EnsureAdminAsync($"admin-{Guid.NewGuid():N}@libraryhub.com");
+        var client = CreateClientWithRole("Admin");
+        client.DefaultRequestHeaders.Add(TestAuthHandler.UserIdHeader, callerId);
+
+        // Act
+        var body = await client.GetFromJsonAsync<ApiResponse<PaginationResponseDto<UserResponseDto>>>(
+            "/api/users?PageNumber=1&PageSize=100", TestContext.Current.CancellationToken);
+
+        // Assert
+        body!.Data!.Data.Any(u => u.Id == otherAdminId).Should().Be(seesAdmins);
+    }
+
+    [Theory]
+    [InlineData("vickey@gmail.com", false, "Admin", true)]
+    [InlineData("other.admin@libraryhub.com", false, "Admin", false)]
+    [InlineData("vickey@gmail.com", true, "Admin", false)]
+    [InlineData("vickey@gmail.com", false, "Member", false)]
+    public async Task RemoveRole_FromAnAdmin_ShouldOnlyLetTheLibraryAdministratorDemoteOthers(
+        string callerEmail, bool targetIsCaller, string role, bool allowed)
+    {
+        // Arrange
+        await EnsureRoleAsync("Admin");
+        await EnsureRoleAsync("Member");
+        var callerId = await EnsureAdminAsync(callerEmail);
+        var targetId = targetIsCaller
+            ? callerId
+            : await EnsureAdminAsync($"admin-{Guid.NewGuid():N}@libraryhub.com");
+        var client = CreateClientWithRole("Admin");
+        client.DefaultRequestHeaders.Add(TestAuthHandler.UserIdHeader, callerId);
+
+        // Act
+        var response = await client.DeleteAsync(
+            $"/api/users/{targetId}/roles/{role}", TestContext.Current.CancellationToken);
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse<bool>>(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        body!.Success.Should().Be(allowed);
+    }
+
+    private async Task<string> EnsureAdminAsync(string email)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            user = new ApplicationUser { UserName = email, Email = email, FullName = "Test Admin" };
+            (await userManager.CreateAsync(user, "Password@123")).Succeeded.Should().BeTrue();
+            (await userManager.AddToRoleAsync(user, "Admin")).Succeeded.Should().BeTrue();
+        }
+
+        return user.Id;
+    }
+
     // 2. POST /api/users/{id}/roles (Authorize Role = Admin)
     [Fact]
     public async Task AssignRole_ShouldReturn401Unauthorized_WhenNoTokenProvided()

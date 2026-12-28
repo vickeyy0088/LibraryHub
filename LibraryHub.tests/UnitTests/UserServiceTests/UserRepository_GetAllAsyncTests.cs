@@ -20,7 +20,7 @@ public class UserRepository_GetAllAsyncTests
         var query = new PaginationParams { PageNumber = 0, PageSize = 10 };
 
         // Act
-        var result = await repository.GetAllAsync(query);
+        var result = await repository.GetAllAsync(query, currentUserId: null);
 
         // Assert
         result.Success.Should().BeFalse();

@@ -2,6 +2,7 @@
 using LibraryHub.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace LibraryHub.Controllers;
 
@@ -15,7 +16,7 @@ public class UsersController(IUserRepository repo) : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAll([FromQuery] PaginationParams query)
     {
-        var users = await _repo.GetAllAsync(query);
+        var users = await _repo.GetAllAsync(query, User.FindFirstValue(ClaimTypes.NameIdentifier));
         return Ok(users);
     }
 
@@ -36,7 +37,7 @@ public class UsersController(IUserRepository repo) : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> RemoveRole(string id, string role)
     {
-        var result = await _repo.RemoveRoleAsync(id, role);
+        var result = await _repo.RemoveRoleAsync(id, role, User.FindFirstValue(ClaimTypes.NameIdentifier));
         return Ok(result);
     }
 }

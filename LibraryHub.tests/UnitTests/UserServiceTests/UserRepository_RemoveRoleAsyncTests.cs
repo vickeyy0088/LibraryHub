@@ -23,7 +23,7 @@ public class UserRepository_RemoveRoleAsyncTests
         userManager.Setup(x => x.RemoveFromRoleAsync(user, "Member")).ReturnsAsync(IdentityResult.Success);
 
         // Act
-        var result = await repository.RemoveRoleAsync("user-1", "Member");
+        var result = await repository.RemoveRoleAsync("user-1", "Member", currentUserId: null);
 
         // Assert
         result.Success.Should().BeTrue();

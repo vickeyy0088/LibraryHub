@@ -1,4 +1,5 @@
 ﻿using LibraryHub.Models;
+using LibraryHub.Shared;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,7 +30,7 @@ public class SeedingService
             .GetRequiredService<RoleManager<IdentityRole>>();
 
         // Admin configuration
-        const string adminEmail = "vickey@gmail.com";
+        const string adminEmail = LibraryAdministrator.Email;
         const string adminRole = "Admin";
 
         var adminPassword = configuration["AdminSeed:Password"]

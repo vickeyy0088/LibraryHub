@@ -26,6 +26,14 @@ public class BooksController(IBookRepository repo) : ControllerBase
         return Ok(book);
     }
 
+    [HttpGet("next-isbn")]
+    [Authorize(Roles = "Admin,Librarian")]
+    public async Task<IActionResult> GetNextIsbn()
+    {
+        var isbn = await _repo.GetNextIsbnAsync();
+        return Ok(isbn);
+    }
+
     [HttpPost]
     [Authorize(Roles = "Admin,Librarian")]
     public async Task<IActionResult> Create(

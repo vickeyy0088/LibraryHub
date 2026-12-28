@@ -168,6 +168,7 @@ export class BooksPage {
   protected readonly editingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+  private suggestedIsbn: string | null = null;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
@@ -189,6 +190,7 @@ export class BooksPage {
     this.editingId.set(null);
     this.form.reset({ title: '', isbn: '', price: 0, totalCopies: 1, availableCopies: 1, authorId: 0, categoryId: 0 });
     this.formOpen.set(true);
+    this.suggestIsbn();
   }
 
   protected startEdit(b: Book): void {
@@ -203,6 +205,21 @@ export class BooksPage {
       categoryId: b.categoryId,
     });
     this.formOpen.set(true);
+  }
+
+  // Fills the new-book ISBN, but never replaces one the user typed or one belonging to a book being edited
+  private suggestIsbn(): void {
+    this.api.getOne<string>('books/next-isbn').subscribe({
+      next: (isbn) => {
+        const control = this.form.controls.isbn;
+        const untouched = control.value === '' || control.value === this.suggestedIsbn;
+        if (this.editingId() !== null || !untouched) return;
+        this.suggestedIsbn = isbn;
+        control.setValue(isbn);
+      },
+      // The field stays empty and can be typed by hand
+      error: () => undefined,
+    });
   }
 
   protected save(): void {
@@ -226,6 +243,8 @@ export class BooksPage {
       error: (e: unknown) => {
         this.saving.set(false);
         this.error.set(errorMessage(e));
+        // Someone else may have taken the suggested number
+        if (!id) this.suggestIsbn();
       },
     });
   }

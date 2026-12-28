@@ -7,6 +7,9 @@ using LibraryHub.Interfaces;
 using LibraryHub.Models;
 using LibraryHub.Shared;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace LibraryHub.Services;
 
@@ -19,6 +22,7 @@ public class BookRepository(
     private readonly ILogger<BookRepository> _logger = logger;
     private readonly ICacheHelper _cache = cache;
     private const string BookByIdPrefix = "books:id:";
+    private const long FirstIsbn = 9781000000001;
 
     public async Task<ApiResponse<PaginationResponseDto<BookResponseDto>>> GetAllAsync(
         PaginationParams query)
@@ -125,6 +129,22 @@ public class BookRepository(
         return ApiResponse<BookResponseDto?>.Ok(ApiMessage.Books.GetById, book);
     }
 
+    public async Task<ApiResponse<string>> GetNextIsbnAsync()
+    {
+        // Deleted books still hold their ISBN in the unique index, so they count too
+        var highest = await _context.Books
+            .IgnoreQueryFilters()
+            .Where(b => Regex.IsMatch(b.ISBN, "^[0-9]{13}$"))
+            .OrderByDescending(b => b.ISBN)
+            .Select(b => b.ISBN)
+            .FirstOrDefaultAsync();
+
+        var next = highest is null ? FirstIsbn : long.Parse(highest, CultureInfo.InvariantCulture) + 1;
+
+        return ApiResponse<string>.Ok(
+            ApiMessage.Books.NextIsbn, next.ToString(CultureInfo.InvariantCulture));
+    }
+
     public async Task<ApiResponse<BookResponseDto>> CreateAsync(BookCreateDto request)
     {
         if (string.IsNullOrWhiteSpace(request.Title) ||
@@ -154,7 +174,7 @@ public class BookRepository(
             return ApiResponse<BookResponseDto>.Fail(ApiMessage.Books.AvailableCopiesExceedTotal);
         }
 
-        if (await _context.Books.AnyAsync(b => b.ISBN == request.ISBN))
+        if (await _context.Books.IgnoreQueryFilters().AnyAsync(b => b.ISBN == request.ISBN))
         {
             _logger.LogWarning("Duplicate ISBN during book creation.");
             return ApiResponse<BookResponseDto>.Fail(ApiMessage.Books.ISBNExists);
@@ -172,7 +192,21 @@ public class BookRepository(
         };
 
         await _context.Books.AddAsync(book);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_Books_ISBN"
+        })
+        {
+            // Another save took this ISBN after the check above
+            _logger.LogWarning("Duplicate ISBN during book creation.");
+            return ApiResponse<BookResponseDto>.Fail(ApiMessage.Books.ISBNExists);
+        }
 
         await _context.Entry(book).Reference(b => b.Author).LoadAsync();
         await _context.Entry(book).Reference(b => b.Category).LoadAsync();
@@ -236,7 +270,7 @@ public class BookRepository(
             return ApiResponse<BookResponseDto>.Fail(ApiMessage.Books.CategoryNotFound);
         }
 
-        if (await _context.Books.AnyAsync(b => b.ISBN == request.ISBN && b.Id != id))
+        if (await _context.Books.IgnoreQueryFilters().AnyAsync(b => b.ISBN == request.ISBN && b.Id != id))
         {
             _logger.LogWarning("Duplicate ISBN during book update. BookId: {BookId}", id);
             return ApiResponse<BookResponseDto>.Fail(ApiMessage.Books.ISBNExists);

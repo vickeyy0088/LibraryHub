@@ -11,4 +11,5 @@ public interface IBookRepository
     Task<ApiResponse<BookResponseDto>> CreateAsync(BookCreateDto book);
     Task<ApiResponse<BookResponseDto>> UpdateAsync(int id, BookUpdateDto book);
     Task<ApiResponse<bool>> DeleteAsync(int id);
+    Task<ApiResponse<string>> GetNextIsbnAsync();
 }

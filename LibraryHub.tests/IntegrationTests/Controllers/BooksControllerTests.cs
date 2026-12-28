@@ -97,6 +97,20 @@ public class BooksControllerTests : IClassFixture<CustomWebApplicationFactory>
         return book.Id;
     }
 
+    [Theory]
+    [InlineData(null, HttpStatusCode.Unauthorized)]
+    [InlineData("Member", HttpStatusCode.Forbidden)]
+    [InlineData("Librarian", HttpStatusCode.OK)]
+    [InlineData("Admin", HttpStatusCode.OK)]
+    public async Task GetNextIsbn_ShouldOnlyAllowStaff(string? role, HttpStatusCode expected)
+    {
+        var client = CreateClientWithRole(role);
+
+        var response = await client.GetAsync("/api/books/next-isbn", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(expected);
+    }
+
     // 1. GET /api/books (Public endpoint)
     [Fact]
     public async Task GetAll_ShouldReturn200Ok_WhenNoTokenProvided()

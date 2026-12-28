@@ -46,6 +46,7 @@
             public const string GetAll = "Books retrieved successfully.";
             public const string NotFound = "Book not found.";
             public const string ISBNExists = "A book with this ISBN already exists.";
+            public const string NextIsbn = "Next ISBN generated successfully.";
             public const string TitleISBNRequired = "Book title and ISBN are required.";
             //public const string UpdateFailed = "Failed to update book.";
             //public const string PriceInvalid = "Book price cannot be negative.";

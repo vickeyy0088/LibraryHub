@@ -129,6 +129,39 @@ public class AuthService_ChangePasswordAsyncTests
         result.Data.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChangePasswordAsync_ShouldRevokeOwnRefreshTokens_OnlyWhenPasswordChanges(bool changed)
+    {
+        var user = new ApplicationUser { Id = "user-123", Email = "user@example.com" };
+        var request = new ChangePasswordRequestDto
+        {
+            CurrentPassword = "CorrectOldPassword123!",
+            NewPassword = "NewPassword123!"
+        };
+        var expiresAt = DateTime.UtcNow.AddDays(7);
+        _dbContext.RefreshTokens.AddRange(
+            new RefreshToken { Token = "phone", UserId = user.Id, ExpiresAt = expiresAt },
+            new RefreshToken { Token = "laptop", UserId = user.Id, ExpiresAt = expiresAt },
+            new RefreshToken { Token = "someone-else", UserId = "user-456", ExpiresAt = expiresAt });
+        await _dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        _userManagerMock.Setup(x => x.FindByIdAsync(user.Id)).ReturnsAsync(user);
+        _userManagerMock
+            .Setup(x => x.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword))
+            .ReturnsAsync(changed ? IdentityResult.Success : IdentityResult.Failed());
+
+        await _authService.ChangePasswordAsync(user.Id, request);
+
+        _dbContext.ChangeTracker.Clear();
+        var revoked = await _dbContext.RefreshTokens
+            .Where(t => t.RevokedAt != null)
+            .Select(t => t.Token)
+            .ToListAsync(TestContext.Current.CancellationToken);
+        revoked.Should().BeEquivalentTo(changed ? new[] { "phone", "laptop" } : []);
+    }
+
     private static Mock<UserManager<ApplicationUser>> MockUserManager()
     {
         var store = new Mock<IUserStore<ApplicationUser>>();

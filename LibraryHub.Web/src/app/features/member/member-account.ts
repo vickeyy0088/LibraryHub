@@ -144,9 +144,8 @@ export class MemberAccount {
     this.error.set(null);
     this.api.post('auth/change-password', this.form.getRawValue()).subscribe({
       next: () => {
-        this.saving.set(false);
-        this.toast.success('Password updated.');
-        this.form.reset();
+        this.toast.success('Password updated. Please sign in again.');
+        this.auth.logout();
       },
       error: (e: unknown) => {
         this.saving.set(false);

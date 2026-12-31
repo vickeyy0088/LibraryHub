@@ -484,6 +484,8 @@ Request:
       "confirmNewPassword": "NewPassword@123"
     }
 
+A successful change revokes all of the user's refresh tokens, so every session must sign in again. An access token already issued stays valid until it expires.
+
 # Author Endpoints
 
 ## Get Authors
@@ -752,6 +754,19 @@ Example:
 Requires `Librarian` or `Admin`.
 
     GET /api/loans/overdue
+
+# Borrowing Limits
+
+Current behaviour:
+
+- A member can hold at most **5 books at a time**. Unreturned loans and pending borrow requests both count.
+- Returning a book frees a slot. There is **no monthly limit**.
+- The limit applies to borrow requests and their approval. Loans created directly by staff (`POST /api/loans`) are not checked against it.
+- An approved request is due in 14 days by default. A librarian can set a due date up to 60 days ahead.
+
+Planned (not implemented yet):
+
+- A member can borrow at most **10 books in a month**. A request for an 11th book is refused with a "Sorry, you can't borrow" message.
 
 # Membership Request Endpoints
 

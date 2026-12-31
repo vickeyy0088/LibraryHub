@@ -8,15 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 // OpenTelemetry 
 builder.AddServiceDefaults();
 
-// 1. Configure Serilog
-//Log.Logger = new LoggerConfiguration()
-//    .MinimumLevel.Information()
-//    .WriteTo.Console()
-//    .WriteTo.File(
-//        "Logs/libraryhub-.log",
-//        rollingInterval: RollingInterval.Day)
-//    .CreateLogger();
-
 //builder.Services.AddSerilog();
 
 // 2. Register global exception handler
@@ -60,45 +51,4 @@ app.MapDefaultEndpoints();
 app.Run();
 
 public partial class Program { }
-
-//// 5. Enable global exception handling
-//app.UseExceptionHandler(_ => { });
-
-//// 6. Log HTTP requests
-//app.UseSerilogRequestLogging();
-
-//// 7. Initialize database and apply pending migrations
-////await app.Services.InitializeDatabaseAsync<ApplicationDbContext>();
-
-////await using (var scope = app.Services.CreateAsyncScope())
-////{
-////    var db = scope.ServiceProvider
-////        .GetRequiredService<ApplicationDbContext>();
-
-////    await db.Database.MigrateAsync();
-////}
-
-//// 8. Seed Admin
-////await app.SeedAdminAsync();
-
-//// 9. Configure HTTP pipeline
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
-
-//app.UseHttpsRedirection();
-
-//// 10. Enable CORS before authentication
-//app.UseCors("Externals");
-
-//// Enable Rate Limiter Middleware
-//app.UseRateLimiter();
-
-//app.UseAuthentication();
-//app.UseAuthorization();
-
-//app.MapControllers();
-
-//app.Run();
 

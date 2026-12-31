@@ -195,6 +195,13 @@ public class AuthService(
             return ApiResponse<bool>.Fail(ApiMessage.Auth.PasswordChangeFailed);
         }
 
+        var now = DateTime.UtcNow;
+        var activeTokens = await _context.RefreshTokens
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ToListAsync();
+        activeTokens.ForEach(t => t.RevokedAt = now);
+        await _context.SaveChangesAsync();
+
         _logger.LogInformation("Password changed successfully for {UserId}", userId);
 
         return ApiResponse<bool>.Ok(ApiMessage.Auth.PasswordChanged, true);

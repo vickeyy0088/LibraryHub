@@ -15,8 +15,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Loan> Loans { get; set; }
     public DbSet<BorrowRequest> BorrowRequests { get; set; }
     public DbSet<MembershipRequest> MembershipRequests { get; set; }
-    public DbSet<Test1> Test1 { get; set; }
-
+    
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

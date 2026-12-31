@@ -111,6 +111,11 @@ function matches(group: AbstractControl): ValidationErrors | null {
           <small class="field-error">Passwords do not match.</small>
         }
       </div>
+      <div class="info-tile span-2">
+        <strong>Password rules</strong>
+        <span class="muted">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</span>
+        <span class="muted">You'll be signed out after the change.</span>
+      </div>
       <div class="form-actions span-2">
         <button type="submit" class="primary" [disabled]="saving()">
           {{ saving() ? 'Saving…' : 'Update password' }}

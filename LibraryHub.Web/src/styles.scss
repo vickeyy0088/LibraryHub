@@ -2232,6 +2232,10 @@ input:disabled {
   }
 }
 
+#name-form {
+  margin-top: var(--space-4);
+}
+
 .profile-head + .info-grid {
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);

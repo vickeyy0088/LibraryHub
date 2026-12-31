@@ -18,16 +18,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Injecting Dummy Configuration for Integration Tests
-        builder.ConfigureAppConfiguration((_, config) =>
-        {
-            config.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:libraryhub"] = "Host=localhost;Database=FakeTestDb",
-                ["Jwt:Key"] = "SuperSecretIntegrationTestingKey1234567890!",
-                ["Jwt:Issuer"] = "LibraryHubTestIssuer",
-                ["Jwt:Audience"] = "LibraryHubTestAudience"
-            });
-        });
+        // UseSetting, because Program reads these before the host is built
+        builder.UseSetting("ConnectionStrings:libraryhub", "Host=localhost;Database=FakeTestDb");
+        builder.UseSetting("Jwt:Key", "SuperSecretIntegrationTestingKey1234567890!");
+        builder.UseSetting("Jwt:Issuer", "LibraryHubTestIssuer");
+        builder.UseSetting("Jwt:Audience", "LibraryHubTestAudience");
 
         // ConfigureTestServices replaces PostgreSQL with EF InMemory and JWT with TestAuthHandler
 

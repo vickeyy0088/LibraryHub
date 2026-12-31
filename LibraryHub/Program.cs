@@ -16,8 +16,11 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 // 3. Register application services (DB, Identity, DI, JWT)
 builder.Services.AddLibraryHubServices(builder.Configuration);
 
-// 4. Register Redis Distributed Cache
-builder.AddRedisDistributedCache("cache");
+// 4. Distributed cache: Redis when configured, otherwise memory (single-instance hosting)
+if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("cache")))
+    builder.Services.AddDistributedMemoryCache();
+else
+    builder.AddRedisDistributedCache("cache");
 
 // 5. Register CORS
 builder.Services.AddLibraryHubCors(builder.Configuration);
@@ -36,6 +39,9 @@ app.UseExceptionHandler(_ => { });
 //}
 //app.UseMiddleware<AppLogging>();
 app.UseHttpsRedirection();
+// The published app serves the built Angular site from wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseCors("Externals");
 
 // Keep Serilog request logging.
@@ -47,6 +53,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapDefaultEndpoints();
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html"); // Angular handles page routes
 
 app.Run();
 

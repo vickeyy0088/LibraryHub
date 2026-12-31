@@ -165,5 +165,6 @@ export class AdminShell {
             ? [{ path: `${this.base}/users`, label: 'Users & roles' }]
             : []),
           { path: `${this.base}/reports`, label: 'Reports' },
+          { path: `${this.base}/account`, label: 'My account' },
         ];
 }

@@ -19,7 +19,7 @@ builder.AddServiceDefaults();
 
 builder.Configuration.AddUserSecrets(
     typeof(MigrationService).Assembly,
-    optional: false);
+    optional: true); // servers have no secrets file; they use environment variables
 
 // 3. Read Aspire connection string
 var connectionString =

@@ -53,6 +53,12 @@ const sharedStaffPages: Routes = [
     title: 'Reports · LibraryHub',
     loadComponent: () => import('./features/admin/reports-page').then((m) => m.ReportsPage),
   },
+  {
+    path: 'account',
+    title: 'My account · LibraryHub',
+    loadComponent: () =>
+      import('./features/member/member-account').then((m) => m.MemberAccount),
+  },
 ];
 
 export const routes: Routes = [

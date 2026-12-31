@@ -18,6 +18,7 @@ function matches(group: AbstractControl): ValidationErrors | null {
     : { mismatch: true };
 }
 
+/** Account page for every role. Members edit their name on My profile instead. */
 @Component({
   selector: 'app-member-account',
   imports: [ReactiveFormsModule],
@@ -64,6 +65,26 @@ function matches(group: AbstractControl): ValidationErrors | null {
             <dd>Update it using the form</dd>
           </div>
         </dl>
+        @if (canEditName) {
+          <form id="name-form" class="form-grid stack" [formGroup]="nameForm" (ngSubmit)="saveName()" novalidate>
+            @if (nameError(); as e) {
+              <p class="alert error span-2" role="alert">{{ e }}</p>
+            }
+            <div class="span-2">
+              <label for="fullName">Full name</label>
+              <input id="fullName" formControlName="fullName" maxlength="100" autocomplete="name" />
+              @if (nameForm.controls.fullName.touched && nameForm.controls.fullName.invalid) {
+                <small class="field-error">Enter 2 to 100 characters.</small>
+              }
+              <small class="muted">Your email is your sign-in and can't be changed here.</small>
+            </div>
+            <div class="form-actions span-2">
+              <button type="submit" class="primary" [disabled]="savingName() || nameForm.pristine">
+                {{ savingName() ? 'Saving…' : 'Save name' }}
+              </button>
+            </div>
+          </form>
+        }
       }
     </section>
 
@@ -122,6 +143,34 @@ export class MemberAccount {
         .map((part) => part[0].toUpperCase())
         .join('') || '?',
   );
+
+  protected readonly canEditName = this.auth.hasAnyRole('Admin', 'Librarian');
+  protected readonly savingName = signal(false);
+  protected readonly nameError = signal<string | null>(null);
+  protected readonly nameForm = inject(NonNullableFormBuilder).group({
+    fullName: [this.auth.user()?.fullName ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+  });
+
+  protected saveName(): void {
+    if (this.nameForm.invalid) {
+      this.nameForm.markAllAsTouched();
+      return;
+    }
+    this.savingName.set(true);
+    this.nameError.set(null);
+    this.api.update<unknown>('auth', 'me', this.nameForm.getRawValue()).subscribe({
+      next: () => {
+        this.auth.loadCurrentUser().subscribe({ error: () => undefined });
+        this.savingName.set(false);
+        this.nameForm.markAsPristine();
+        this.toast.success('Profile updated.');
+      },
+      error: (e: unknown) => {
+        this.savingName.set(false);
+        this.nameError.set(errorMessage(e));
+      },
+    });
+  }
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);

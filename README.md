@@ -155,6 +155,10 @@ Example configuration:
 
 Do not commit real passwords or JWT secrets to source control.
 
+`appsettings.json` does not contain `Jwt:Key` or a connection string. For local runs, including Aspire, set the key once with User Secrets (see below). On a server, use environment variables.
+
+For free hosting, see "Free Deployment" below.
+
 ## Environment Variables
 
 ASP.NET Core converts nested configuration keys into environment variables by replacing `:` with `__`.
@@ -1037,6 +1041,50 @@ Run the Aspire application:
 Run the API directly:
 
     dotnet run --project LibraryHub/LibraryHub.csproj
+
+# Free Deployment
+
+One app serves both the website and the API on Azure App Service (Free F1, Windows), with a free Neon PostgreSQL database. Redis is not needed: without `ConnectionStrings:cache` the API caches in memory.
+
+Free limits: 60 CPU minutes and 165 MB of outbound data a day, no custom domain, and no uptime guarantee. Azure asks for a card at sign-up.
+
+## 1. Create the database
+
+Create a project at neon.com and write its connection details in this form:
+
+    Host=<host>;Database=<database>;Username=<user>;Password=<password>;SSL Mode=Require
+
+## 2. Create the tables and the admin user
+
+Run once from your PC in PowerShell, and again after adding a migration:
+
+    $env:ConnectionStrings__libraryhub="<Neon connection string>"
+    $env:AdminSeed__Password="<strong password>"
+    dotnet run --project Migration_Services/Migration_Services.csproj
+
+An `AdminSeed:Password` saved in user secrets takes priority over the variable.
+
+## 3. Create the web app
+
+In the Azure portal create a Web App: runtime **.NET 10**, operating system **Windows**, plan **Free F1**. Under Settings > Environment variables add:
+
+| Name | Value |
+|---|---|
+| `ConnectionStrings__libraryhub` | The Neon connection string |
+| `Jwt__Key` | A random text of at least 32 characters |
+
+## 4. Publish
+
+Build the website into the API project:
+
+    cd LibraryHub.Web
+    npm install
+    npm run build
+    cd ..
+    Remove-Item LibraryHub/wwwroot -Recurse -Force -ErrorAction SilentlyContinue
+    Copy-Item LibraryHub.Web/dist/LibraryHub.Web/browser LibraryHub/wwwroot -Recurse
+
+Then in Visual Studio right-click the `LibraryHub` project, choose **Publish > Azure > Azure App Service (Windows)** and pick the web app.
 
 # Security Notes
 
